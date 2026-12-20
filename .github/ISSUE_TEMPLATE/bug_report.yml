@@ -1,0 +1,40 @@
+name: 🐞 Informe de error
+description: Algo no funciona como debería
+title: "[Bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes: { value: "Gracias por avisar. **Si es una vulnerabilidad, no la publiques aquí**: usa el aviso privado de seguridad." }
+  - type: textarea
+    id: what
+    attributes:
+      label: "¿Qué ocurre?"
+      description: "Describe el problema y lo que esperabas."
+      placeholder: "Al añadir un gasto sin conexión…"
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Pasos para reproducirlo, value: "1. \n2. \n3. " }
+    validations: { required: true }
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options: [Gastos y saldos, Fondo común, Modo sin conexión / sincronización, Acceso (contraseña / OIDC / passkeys), Perfil y avisos, Administración, MCP, Instalación PWA, Docker / despliegue, Accesibilidad, Otro]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Versión de Escote, description: "Etiqueta de la imagen o `version` de /api/config", placeholder: "1.0.0" }
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes: { label: Dispositivo y navegador, placeholder: "iPhone 15, iOS 19, Safari (PWA instalada)" }
+  - type: textarea
+    id: logs
+    attributes: { label: Registros o capturas, description: "Quita contraseñas, tokens y datos personales antes de pegar.", render: shell }
+  - type: checkboxes
+    attributes:
+      label: Comprobaciones
+      options:
+        - { label: He buscado antes por si ya estaba reportado, required: true }
+        - { label: No incluyo contraseñas, tokens ni datos personales, required: true }

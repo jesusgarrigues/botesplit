@@ -1,0 +1,34 @@
+name: ✨ Solicitud de mejora
+description: Propón una funcionalidad o un cambio
+title: "[Mejora] "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: "¿Qué problema quieres resolver?"
+      description: "Cuenta la situación real (no solo la solución)."
+      placeholder: "En un viaje de 10 personas, cuesta pagar a todo el mundo…"
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes: { label: Propuesta }
+    validations: { required: true }
+  - type: textarea
+    id: alternatives
+    attributes: { label: Alternativas que has considerado }
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options: [Gastos y saldos, Fondo común, Modo sin conexión, Acceso y seguridad, Perfil y avisos, Administración, MCP, PWA, Docker / despliegue, Accesibilidad, Internacionalización, Otro]
+    validations: { required: true }
+  - type: dropdown
+    id: help
+    attributes:
+      label: "¿Podrías ayudar a implementarlo?"
+  - type: checkboxes
+    attributes:
+      label: Comprobaciones
+      options:
+        - { label: He buscado antes por si ya existía una propuesta similar, required: true }
