@@ -13,7 +13,7 @@ const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'escote-e2e-'));
 const server = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'src/server.js'], { env: { ...process.env, DATA_DIR: dataDir, PORT: String(PORT), LOG_LEVEL: 'warn' }, stdio: 'inherit' });
 for (let i = 0; i < 50; i++) { try { if ((await fetch(`${BASE}/healthz`)).ok) break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, bypassCSP: true }); // bypassCSP solo para inyectar axe en el test
+const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, bypassCSP: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' }); // bypassCSP solo para inyectar axe en el test
 const page = await ctx.newPage(); const jsErrors = [];
 page.on('pageerror', (e) => jsErrors.push(e.message));
 test.after(async () => { await browser.close(); server.kill(); });

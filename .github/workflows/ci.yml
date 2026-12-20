@@ -51,7 +51,7 @@ jobs:
           echo "--- cabeceras"; curl -fsI localhost:3000/ | tee /dev/stderr | grep -qi '^content-security-policy:.*script-src .self.'
           echo "--- usuario"; test "$(docker exec escote id -u)" != 0
           echo "--- código de solo lectura para el usuario de la app"; ! docker exec escote sh -c 'touch /app/src/x' 2>/dev/null
-          echo "--- registro del primer usuario"; curl -fs -X POST localhost:3000/api/register -H 'content-type: application/json' -H 'x-requested-with: escote' -d '{"username":"ci","password":"una-clave-larga-y-unica-77"}' | grep -q '"role":"admin"'
+          echo "--- registro del primer usuario"; curl -fs -X POST localhost:3000/api/register -H 'content-type: application/json' -H 'x-requested-with: escote' -d '{"username":"ci-admin","password":"una-clave-larga-y-unica-77"}' | grep -q '"role":"admin"'
           docker logs escote
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with: { image-ref: "escote:ci", severity: "CRITICAL,HIGH", ignore-unfixed: true, exit-code: "1", vuln-type: "os,library" }

@@ -25,7 +25,7 @@ test('OIDC: el admin configura el proveedor, otra persona entra con él y se cre
   const admin = await request.newContext({ baseURL: BASE, extraHTTPHeaders: { 'x-requested-with': 'escote' } });
   assert.equal((await admin.post('/api/register', { data: { username: 'root', password: PW } })).status(), 200);
   const r = await admin.post('/api/admin/providers', { data: { slug: 'test', name: 'IdP de prueba', issuer: `http://localhost:${IDP}`, client_id: 'escote', client_secret: 'secreto-de-prueba' } }); assert.equal(r.status(), 200);
-  const page = await (await browser.newContext()).newPage();
+  const page = await (await browser.newContext({ locale: 'es-ES' })).newPage();
   await page.goto(BASE); await page.click('text=Continuar con IdP de prueba');
   await page.fill('input[name=login]', 'laura'); await page.fill('input[name=password]', 'x'); await page.click('button[type=submit]');
   try { await page.waitForSelector('.nav', { timeout: 3000 }); } catch { await page.click('button[type=submit]'); } // pantalla de consentimiento
@@ -40,7 +40,7 @@ test('OIDC: el admin configura el proveedor, otra persona entra con él y se cre
 });
 
 test('passkeys: registrar huella/rostro y entrar sin contraseña (autenticador virtual con verificación de usuario)', async () => {
-  const ctx = await browser.newContext(); const page = await ctx.newPage(); const cdp = await ctx.newCDPSession(page);
+  const ctx = await browser.newContext({ locale: 'es-ES' }); const page = await ctx.newPage(); const cdp = await ctx.newCDPSession(page);
   await cdp.send('WebAuthn.enable'); await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
   await page.goto(BASE); await page.waitForSelector('#f'); await page.fill('[name=username]', 'root'); await page.fill('[name=password]', PW); await page.click('#f button'); await page.waitForSelector('#pk-on');
   await page.click('#pk-on'); await page.waitForSelector('text=Acceso rápido activado');
