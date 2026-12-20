@@ -1,0 +1,28 @@
+# Despliegue recomendado: Escote detrás de un proxy inverso con HTTPS (Caddy, Traefik, nginx, Pangolin…).
+services:
+  escote:
+    image: ${ESCOTE_IMAGE:-jesusgarrigues/escote:latest}
+    build: .
+    container_name: escote
+    restart: unless-stopped
+    # Solo escucha en local: el acceso público pasa por el proxy inverso. Cambia a "3000:3000" solo si lo necesitas.
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    environment:
+      APP_URL: ${APP_URL:?Define APP_URL con la URL pública https://… en el fichero .env}
+      TRUST_PROXY: ${TRUST_PROXY:-true}   # el proxy inverso de confianza informa de la IP real y del protocolo
+      ADMIN_USER: ${ADMIN_USER:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@example.com}
+    volumes:
+      - escote-data:/data
+    # Endurecimiento del contenedor
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
+volumes:
+  escote-data:
