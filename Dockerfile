@@ -13,7 +13,9 @@ LABEL org.opencontainers.image.title="Escote" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
-RUN apk add --no-cache tini
+# Parches del sistema + init; se elimina npm/corepack/yarn de la imagen final (la app no los necesita en ejecución: menos superficie de ataque).
+RUN apk upgrade --no-cache && apk add --no-cache tini \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 ENV NODE_ENV=production DATA_DIR=/data PORT=3000 APP_VERSION=${VERSION}
 WORKDIR /app
 # El código es de solo lectura para el usuario que ejecuta la app (propiedad de root).
