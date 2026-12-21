@@ -62,3 +62,48 @@ test('every language renders the sign-in screen without missing text or layout e
   }
   assert.deepEqual(errors, []);
 });
+
+test('startup recovers from unavailable or malformed configuration without clearing storage', async () => {
+  const { ctx, page } = await open('es-ES');
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  let attempts = 0;
+  await page.route('**/api/config', (r) => {
+    attempts++;
+    if (attempts === 1) return r.fulfill({ status: 503, body: 'Unavailable' });
+    if (attempts === 2) return r.fulfill({ status: 200, body: '<html>Unavailable</html>' });
+    return r.continue();
+  });
+  await page.goto(BASE);
+  const retry = page.getByRole('button', { name: 'Reintentar' });
+  await retry.click({ timeout: 5000 });
+  await retry.click({ timeout: 5000 });
+  await page.waitForSelector('#f', { timeout: 5000 });
+  assert.equal(attempts, 3);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('sign-in starts with localStorage blocked and without loading receipt parsing', async () => {
+  const { ctx, page } = await open('es-ES');
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('request', (req) => { if (req.url().endsWith('/receipt-parse.js') && req.resourceType() === 'script') errors.push(req.url()); });
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+    get() { throw new DOMException('Access denied', 'SecurityError'); },
+  }));
+  await page.goto(BASE);
+  await page.waitForSelector('#f', { timeout: 5000 });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('online sign-in does not wait for IndexedDB to open', async () => {
+  const { ctx, page } = await open('es-ES');
+  try {
+    await page.addInitScript(() => { indexedDB.open = () => ({}); });
+    await page.goto(BASE);
+    await page.waitForSelector('#f', { timeout: 4500 });
+    assert.equal(await page.locator('.boot').count(), 0);
+  } finally { await ctx.close(); }
+});

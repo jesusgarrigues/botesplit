@@ -26,6 +26,8 @@ export const avatar = (name, color = '#64748b') => `<span class="avatar" style="
 export function toast(msg, err = false) {
   const t = document.createElement('div'); t.className = `toast${err ? ' err' : ''}`; t.textContent = msg;
   if (err) t.setAttribute('role', 'alert');
+  const last = $('#toasts').lastElementChild;
+  if (!err && last?.className === 'toast' && last.textContent === msg) last.remove();
   $('#toasts').append(t); setTimeout(() => t.remove(), err ? 6000 : 3000);
 }
 
@@ -127,3 +129,16 @@ export const install = { prompt: null };
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); install.prompt = e; });
 export const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 export const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+// Shared line icons. Each control supplies its own translated label.
+const paths = {
+  groups: 'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7m1 3q5 1 5 7',
+  bell: 'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0',
+  profile: 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
+  admin: 'M12 2l9 4v5q0 7-9 11Q3 18 3 11V6zM8 12l3 3 5-6',
+  plus: 'M5 12h14M12 5v14',
+  link: 'M10 7l3-3a5 5 0 0 1 7 7l-3 3M7 10l-3 3a5 5 0 0 0 7 7l3-3M8 16l8-8',
+  home: 'M3 10l9-8 9 8v11h-7v-7h-4v7H3z',
+  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2',
+};
+export const icon = (key) => `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;

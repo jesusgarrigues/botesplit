@@ -1,5 +1,6 @@
-import { $, $$, esc, state, api, signed, toast, modal, guard, applyTheme, autoLabel, passkeysSupported, loginWithPasskey, registerPasskey } from './ui.js';
-import { cached, net, onChange, onSynced, flush, counts, loadMe, saveMe, switchUser } from './store.js';
+import { balancesByCurrency } from '/shared/finance.js';
+import { icon, $, $$, esc, state, api, signed, toast, modal, guard, applyTheme, autoLabel, passkeysSupported, loginWithPasskey, registerPasskey } from './ui.js';
+import { cached, offlineGroups, net, onChange, onSynced, flush, counts, loadMe, saveMe, switchUser } from './store.js';
 import { initI18n, setLocale, t, tp, getPref, getLocale, LOCALES, fmtMoney, fmtDateTime } from './i18n.js';
 import { groupView, reviewModal } from './views/group.js';
 import { consentView } from './views/oauth.js';
@@ -39,11 +40,11 @@ function shell(title, body, { back, admin, actions = '' } = {}) {
   const nav = (href, ico, label, on, extra = '') => `<a href="${href}" ${on ? 'aria-current="page"' : ''} class="${on ? 'on' : ''}"><span aria-hidden="true">${ico}</span>${esc(label)}${extra}</a>`;
   const r = location.hash;
   root.innerHTML = `${admin ? `<div class="admin-banner" role="note">${esc(t('Administration area · you can see all groups'))}</div>` : ''}
-    <header class="top">${back ? `<a href="${back}" class="icon" aria-label="${esc(t('Back'))}" style="font-size:1.4rem;color:var(--text)"><span aria-hidden="true" class="flip">←</span></a>` : ''}<h1>${esc(title)}</h1>${actions}</header>
+    <header class="top">${back ? `<a href="${back}" class="icon" aria-label="${esc(t('Back'))}" style="font-size:1.4rem;color:var(--text)"><span aria-hidden="true" class="flip">←</span></a>` : '<img width="36" height="36" src="/icons/icon.svg" alt="">'}<h1>${esc(title)}</h1>${actions}</header>
     <main id="main" tabindex="-1" class="wrap">${body}</main>
-    <nav class="nav" aria-label="${esc(t('Main'))}">${nav('#/', '👥', t('Groups'), r === '' || r === '#/' || r.startsWith('#/g/') || r.startsWith('#/c/'))}
-      ${nav('#/notifications', '🔔', t('Alerts'), r === '#/notifications', state.unread ? `<b class="badge" aria-label="${esc(t('{count} unread', { count: state.unread }))}">${state.unread}</b>` : '')}
-      ${nav('#/profile', '👤', t('Profile'), r === '#/profile')}${state.user.role === 'admin' ? nav('#/admin', '🛠️', t('Admin'), r.startsWith('#/admin')) : ''}</nav>`;
+    <nav class="nav" aria-label="${esc(t('Main'))}">${nav('#/', icon('groups'), t('Groups'), r === '' || r === '#/' || r.startsWith('#/g/') || r.startsWith('#/c/'))}
+      ${nav('#/notifications', icon('bell'), t('Alerts'), r === '#/notifications', state.unread ? `<b class="badge" aria-label="${esc(t('{count} unread', { count: state.unread }))}">${state.unread}</b>` : '')}
+      ${nav('#/profile', icon('profile'), t('Profile'), r === '#/profile')}${state.user.role === 'admin' ? nav('#/admin', icon('admin'), t('Admin'), r.startsWith('#/admin')) : ''}</nav>`;
   document.title = `${title} · ${state.config?.app_name || 'BoteSplit'}`;
   autoLabel(root); renderNetbar();
 }
@@ -63,7 +64,7 @@ async function authView(params) {
       ${params.get('error') ? `<div class="card neg" role="alert">${esc(params.get('error'))}</div>` : ''}
       ${!net.online ? `<div class="card warn" role="status">📴 ${esc(t('You are offline: you need internet to sign in.'))}</div>` : ''}
       <div class="card">
-      ${passkeysSupported() && !cfg.first_run ? `<button class="block" id="pk">🔐 ${esc(t('Sign in with fingerprint or face'))}</button><div class="sep">${esc(t('or'))}</div>` : ''}
+      ${passkeysSupported() && !cfg.first_run ? `<button class="block" id="pk">${icon('lock')} ${esc(t('Sign in with fingerprint or face'))}</button><div class="sep">${esc(t('or'))}</div>` : ''}
       ${cfg.password_login || cfg.first_run ? `<form id="f"><label>${esc(t('Username'))}</label><input name="username" autocomplete="username" autocapitalize="none" required minlength="3">
         ${mode === 'register' ? `<label>${esc(t('Display name'))}</label><input name="display_name" autocomplete="name"><label>${esc(t('Email (optional)'))}</label><input name="email" type="email" autocomplete="email">` : ''}
         <label>${esc(t('Password'))}</label><input name="password" type="password" autocomplete="${mode === 'register' ? 'new-password' : 'current-password'}" required minlength="${mode === 'register' ? 10 : 1}" ${mode === 'register' ? 'aria-describedby="pwh"' : ''}>
@@ -94,23 +95,46 @@ async function afterLogin() {
 async function refreshUnread() { try { state.unread = (await api('GET', '/api/notifications')).unread; } catch { /* offline */ } }
 
 // ---------- group list ----------
+// Keep obligations separate even when the net balance is zero.
+function wallet(groups) {
+  return [...balancesByCurrency(groups)].map(([cur, { credit, debt }]) => `
+    <section class="wallet">
+      <div class="row sb"><span>${esc(t('Your balance'))}</span><strong>${esc(cur)}</strong></div>
+      <div class="balance">${signed(credit - debt, cur)}</div>
+      <div class="breakdown">
+        <div><span>${esc(t('you are owed'))}</span><b>${esc(fmtMoney(credit, cur))}</b></div>
+        <div><span>${esc(t('you owe'))}</span><b>${esc(fmtMoney(debt, cur))}</b></div>
+      </div>
+    </section>`).join('');
+}
+
 async function groupsView() {
+  if (!['', '#/'].includes(location.hash.split('?')[0])) return;
   setRefresh(groupsView); loading();
-  const { data: groups, stale } = await cached('/api/groups');
+  const { data, stale } = await cached('/api/groups');
+  const groups = stale ? await offlineGroups(data) : data;
   const actions = net.online ? await api('GET', '/api/actions').catch(() => []) : [];
   const { data: communities } = await cached('/api/communities').catch(() => ({ data: [] }));
   const pks = passkeysSupported() && net.online ? await api('GET', '/api/passkeys').catch(() => []) : [];
-  const offerPk = passkeysSupported() && net.online && !pks.length && !localStorage.getItem('pk-dismissed');
+  let dismissed = true;
+  try { dismissed = !!localStorage.getItem('pk-dismissed'); } catch { /* No persistent preferences. */ }
+  const offerPk = passkeysSupported() && net.online && !pks.length && !dismissed;
+  if (!['', '#/'].includes(location.hash.split('?')[0])) return;
   shell(state.config.app_name, `${stale ? `<div class="card warn" role="status">📴 ${esc(t('Showing data saved on this device.'))}</div>` : ''}
-    ${offerPk ? `<div class="card"><b>🔐 ${esc(t('Quick access'))}</b><p class="muted">${esc(t('Next time, sign in with your fingerprint or face, without typing the password.'))}</p><div class="row"><button id="pk-on" class="grow">${esc(t('Turn on'))}</button><button id="pk-no" class="ghost">${esc(t('Not now'))}</button></div></div>` : ''}
     ${actions.length ? `<div class="card" role="region" aria-label="${esc(t('Proposed by an assistant'))}"><h3>🤖 ${esc(t('Proposed by an assistant'))}</h3>${actions.map((a) => `<div class="row sb" style="padding:6px 0"><span>${esc(a.summary)}<span class="muted small" style="display:block">${esc(a.app || '')}</span></span><span class="row"><button class="sm" data-act-ok="${a.id}">${esc(t('Confirm'))}</button><button class="ghost sm" data-act-no="${a.id}">${esc(t('Reject'))}</button></span></div>`).join('')}</div>` : ''}
-    ${communities.length ? `<h2 class="muted small" style="margin:8px 4px">${esc(t('Communities'))}</h2>${communities.map((c) => `<a href="#/c/${c.id}" class="card item" style="display:flex;color:inherit"><span class="cat" aria-hidden="true">🏘️</span><span class="grow"><b>${esc(c.name)}</b> <span class="chip">${esc(c.currency)}</span><span class="muted small" style="display:block">${esc(tp('{count} group', '{count} groups', c.groups))} · ${esc(tp('{count} person', '{count} people', c.people))}</span></span></a>`).join('')}<h2 class="muted small" style="margin:8px 4px">${esc(t('Groups'))}</h2>` : ''}
-    ${groups.length ? groups.map((g) => `<a href="#/g/${g.id}" class="card item" style="display:flex;color:inherit;${g.archived ? 'opacity:.7' : ''}"><span class="cat" aria-hidden="true">👥</span><span class="grow"><b>${esc(g.name)}</b> ${g.archived ? `<span class="chip gray">${esc(t('archived'))}</span>` : ''}
+    ${wallet(groups)}
+    <div class="wallet-actions">
+    <div class="row"><button class="grow" id="new">${icon('plus')} ${esc(t('New group'))}</button><button class="ghost grow" id="join">${icon('link')} ${esc(t('Join with a code'))}</button></div>
+    <button class="ghost block" id="newc">${icon('home')} ${esc(t('New community'))}</button>
+    </div>
+    ${communities.length ? `<h2 class="section-title">${esc(t('Communities'))}</h2>${communities.map((c) => `<a href="#/c/${c.id}" class="card item" style="display:flex;color:inherit"><span class="cat" aria-hidden="true">${icon('home')}</span><span class="grow"><b>${esc(c.name)}</b> <span class="chip">${esc(c.currency)}</span><span class="muted small" style="display:block">${esc(tp('{count} group', '{count} groups', c.groups))} · ${esc(tp('{count} person', '{count} people', c.people))}</span></span></a>`).join('')}` : ''}
+    <h2 class="section-title">${esc(t('Groups'))}</h2>
+    ${groups.length ? groups.map((g) => `<a href="#/g/${g.id}" class="card item" style="display:flex;color:inherit;${g.archived ? 'opacity:.7' : ''}"><span class="cat" aria-hidden="true">${icon('groups')}</span><span class="grow"><b>${esc(g.name)}</b> ${g.archived ? `<span class="chip gray">${esc(t('archived'))}</span>` : ''}
       <span class="muted small" style="display:block">${esc(tp('{count} member', '{count} members', g.members))} · ${esc(t('spent {amount}', { amount: fmtMoney(g.total_spent, g.currency) }))}${g.pool_enabled ? ` · ${esc(t('fund {amount}', { amount: fmtMoney(g.pool_balance, g.currency) }))}` : ''}</span></span>
       <span class="right">${signed(g.my_balance, g.currency)}<span class="muted small" style="display:block">${esc(g.my_balance > 0 ? t('you are owed') : g.my_balance < 0 ? t('you owe') : t('settled'))}</span></span></a>`).join('')
-      : `<div class="empty card">${esc(t('You are not in any group yet.'))}<br>${esc(t('Create one or join with an invitation link.'))}</div>`}
-    <div class="row"><button class="grow" id="new">➕ ${esc(t('New group'))}</button><button class="ghost grow" id="join">🔗 ${esc(t('Join with a code'))}</button></div>
-    <p></p><button class="ghost block" id="newc">🏘️ ${esc(t('New community'))}</button>`);
+      : `<div class="empty card"><div class="cat">${icon('groups')}</div>${esc(t('You are not in any group yet.'))}<br>${esc(t('Create one or join with an invitation link.'))}</div>`}
+    ${offerPk ? `<div class="card"><b>${icon('lock')} ${esc(t('Quick access'))}</b><p class="muted">${esc(t('Next time, sign in with your fingerprint or face, without typing the password.'))}</p><div class="row"><button id="pk-on" class="grow">${esc(t('Turn on'))}</button><button id="pk-no" class="ghost">${esc(t('Not now'))}</button></div></div>` : ''}
+`);
   $$('[data-act-ok]').forEach((b) => (b.onclick = guard(async () => { await api('POST', `/api/actions/${b.dataset.actOk}/confirm`); toast(t('Done')); groupsView(); })));
   $$('[data-act-no]').forEach((b) => (b.onclick = guard(async () => { await api('DELETE', `/api/actions/${b.dataset.actNo}`); groupsView(); })));
   $('#pk-on')?.addEventListener('click', guard(async () => { await registerPasskey(navigator.platform || t('This device')); toast(t('Quick access turned on')); groupsView(); }));
@@ -133,7 +157,7 @@ async function joinView(code) {
 
 async function notificationsView() {
   loading(); const n = await api('GET', '/api/notifications'); await api('POST', '/api/notifications/read'); state.unread = 0;
-  shell(t('Alerts'), n.items.length ? `<div class="card">${n.items.map((i) => `<a class="item" href="${esc(i.url?.startsWith('/') ? i.url : '#/')}" style="color:inherit;${i.read ? 'opacity:.75' : ''}"><span class="cat" aria-hidden="true">🔔</span><span class="grow"><b>${esc(i.title)}</b><span class="muted" style="display:block">${esc(i.body)}</span><span class="muted small">${esc(fmtDateTime(`${i.created_at.replace(' ', 'T')}Z`))}</span></span></a>`).join('')}</div>` : `<div class="empty card">${esc(t('You have no alerts.'))}</div>`);
+  shell(t('Alerts'), n.items.length ? `<div class="card">${n.items.map((i) => `<a class="item" href="${esc(i.url?.startsWith('/') ? i.url : '#/')}" style="color:inherit;${i.read ? 'opacity:.75' : ''}"><span class="cat" aria-hidden="true">🔔</span><span class="grow"><b>${esc(i.title)}</b><span class="muted" style="display:block">${esc(i.body)}</span><span class="muted small">${esc(fmtDateTime(`${i.created_at.replace(' ', 'T')}Z`))}</span></span></a>`).join('')}</div>` : `<div class="empty card"><div class="cat">${icon('groups')}</div>${esc(t('You have no alerts.'))}</div>`);
 }
 
 // ---------- router ----------
@@ -162,10 +186,20 @@ async function route() {
     if (path === '/profile') return await profileView({ shell, loading, route, setRefresh });
     if (path.startsWith('/admin')) return await adminView({ shell, loading, route, path });
     location.hash = '#/';
-  } catch (e) { toast(e.message, true); if (!state.user) authView(params); else if (!$('#main')) shell('BoteSplit', `<div class="card neg" role="alert">${esc(e.message)}</div><a class="btn" href="#/">${esc(t('Back'))}</a>`); }
+  } catch (e) {
+    if (!state.config || !state.user) {
+      root.innerHTML = `<main id="main" class="auth" tabindex="-1">
+        <img class="logo" src="/icons/icon-192.png" alt=""><h1>BoteSplit</h1>
+        <div class="card"><p role="alert">${esc(e.name === 'TimeoutError' ? t('Internal error') : e.message || t('Internal error'))}</p>
+        <button id="retry-start" class="block">${esc(t('Retry'))}</button></div></main>`;
+      $('#retry-start').onclick = () => { loading(); route(); };
+    } else if (!$('#main')) {
+      shell('BoteSplit', `<div class="card neg" role="alert">${esc(e.message)}</div><button id="retry-start">${esc(t('Retry'))}</button> <a class="btn" href="#/">${esc(t('Back'))}</a>`);
+      $('#retry-start').onclick = route;
+    } else toast(e.message, true);
+  }
   $('#main')?.focus({ preventScroll: true });
 }
 addEventListener('hashchange', route);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
-await initI18n();
-route();
+initI18n().then(route, route);

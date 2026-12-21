@@ -1,7 +1,6 @@
 // Receipt (ticket) handling in the browser: image preparation, LOCAL OCR (self-hosted tesseract.js) and optional AI reading.
 import { t, getLocale, browserRegion } from './i18n.js';
 import { api } from './store.js';
-import { parseReceiptText } from '/shared/receipt-parse.js';
 
 /** Downscales and re-encodes the photo as JPEG (max 1600 px): smaller uploads, EXIF/GPS metadata dropped, and HEIC/odd formats normalised. */
 export async function prepareImage(file) {
@@ -21,6 +20,7 @@ export async function ocrLanguages() { try { return (await api('GET', '/api/ocr/
 
 /** Local OCR: the image never leaves the device. Returns the parsed { merchant, date, amount, text }. */
 export async function readLocally(blob, onProgress) {
+  const { parseReceiptText } = await import('/shared/receipt-parse.js');
   await loadScript();
   const have = await ocrLanguages(); const ui = OCR_BY_UI[getLocale()];
   const langs = [...new Set([ui, 'eng'].filter((l) => l && have.includes(l)))]; if (!langs.length) throw new Error(t('No reading language is available on this server'));

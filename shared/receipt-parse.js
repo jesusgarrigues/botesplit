@@ -19,8 +19,9 @@ export function parseAmount(raw) {
   if (!int && dec < 0) return null; const n = Number(`${int || '0'}.${frac}`);
   return Number.isFinite(n) && n > 0 && n < 1e9 ? Math.round(n * 100) : null;
 }
-const AMOUNT_RE = /(?<![\d.,])\d{1,3}(?:[.,\s]\d{3})*[.,]\d{1,2}(?![\d])|(?<![\d.,])\d+[.,]\d{1,2}(?![\d])/g;
-const amountsIn = (line) => [...line.matchAll(AMOUNT_RE)].map((m) => parseAmount(m[0].replace(/\s/g, ''))).filter(Boolean);
+// Consume the separator outside the capture for Safari versions without lookbehind.
+const AMOUNT_RE = /(?:^|[^\d.,])(\d{1,3}(?:[.,\s]\d{3})*[.,]\d{1,2}|\d+[.,]\d{1,2})(?!\d)/g;
+const amountsIn = (line) => [...line.matchAll(AMOUNT_RE)].map((m) => parseAmount(m[1].replace(/\s/g, ''))).filter(Boolean);
 
 const hasTotalWord = (line) => { const l = line.toLowerCase(); return TOTAL_WORDS.some((w) => l.includes(w)); };
 
@@ -29,9 +30,9 @@ const realDate = (y, m, d) => { const t = new Date(Date.UTC(y, m - 1, d)); retur
 export function parseDate(text, { preferMDY = false, now = new Date() } = {}) {
   const maxYear = now.getFullYear() + 1; const ok = (y, m, d) => y >= 2000 && y <= maxYear && m >= 1 && m <= 12 && realDate(y, m, d);
   const iso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-  let m = text.match(/(?<!\d)(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)/);
+  let m = text.match(/(?:^|[^\d])(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)/);
   if (m && ok(+m[1], +m[2], +m[3])) return iso(+m[1], +m[2], +m[3]);
-  m = text.match(/(?<!\d)(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})(?!\d)/);
+  m = text.match(/(?:^|[^\d])(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})(?!\d)/);
   if (m) {
     let a = +m[1]; let b = +m[2]; const y = m[3].length === 2 ? 2000 + +m[3] : +m[3];
     let d = a; let mo = b;

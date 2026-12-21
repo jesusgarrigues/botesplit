@@ -3,7 +3,8 @@ import { LOCALES, SUPPORTED, negotiate, makeTranslator, dirOf } from '/shared/i1
 
 export { LOCALES };
 let tr = makeTranslator({}, 'en'); let current = 'en';
-let pref = localStorage.getItem('bs-locale') || 'auto';
+let pref = 'auto';
+try { pref = localStorage.getItem('bs-locale') || 'auto'; } catch { /* Storage restricted by browser settings. */ }
 export const t = (key, params) => tr.t(key, params);
 export const tp = (one, other, count, params) => tr.tp(one, other, count, params);
 export const getLocale = () => current;
@@ -14,10 +15,18 @@ export const browserRegion = () => (navigator.language || '').split('-')[1]?.toU
 /** pref: 'auto' (follow the device language) or a supported language code. */
 export async function setLocale(newPref = 'auto') {
   pref = newPref === 'auto' || SUPPORTED.includes(newPref) ? newPref : 'auto';
-  localStorage.setItem('bs-locale', pref);
+  try { localStorage.setItem('bs-locale', pref); } catch { /* Keep this choice in memory. */ }
   const code = pref === 'auto' ? negotiate(navigator.languages?.length ? navigator.languages : [navigator.language]) : pref;
   let catalog = {};
-  if (code !== 'en') { try { const r = await fetch(`/shared/locales/${code}.json`); if (r.ok) catalog = await r.json(); } catch { /* offline and not cached: English fallback */ } }
+  if (code !== 'en') {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      const r = await fetch(`/shared/locales/${code}.json`, { signal: controller.signal });
+      if (r.ok) catalog = await r.json();
+    } catch { /* offline and not cached: English fallback */ }
+    finally { clearTimeout(timer); }
+  }
   tr = makeTranslator(catalog, code); current = code;
   document.documentElement.lang = code; document.documentElement.dir = dirOf(code);
   const skip = document.querySelector('.skip'); if (skip) skip.textContent = tr.t('Skip to content');

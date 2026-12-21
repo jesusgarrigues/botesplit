@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeShares, computeBalances, suggestSettlements, summarize, FinanceError } from '../../shared/finance.js';
+import { balancesByCurrency, computeShares, computeBalances, suggestSettlements, summarize, FinanceError } from '../../shared/finance.js';
 
 const P = (...ids) => ids.map((member_id) => ({ member_id }));
 
@@ -49,4 +49,17 @@ test('suggestions: nobody pays themselves and there are no amounts ≤ 0', () =>
 test('summary by category / month / payer / consumer', () => {
   const r = summarize({ members, expenses: [{ amount: 1000, paid_by: 1, from_pool: false, category: 'food', date: '2026-01-05', shares: [{ member_id: 1, share: 1000 }] }, { amount: 500, paid_by: null, from_pool: true, category: 'leisure', date: '2026-02-01', shares: [{ member_id: 2, share: 500 }] }] });
   assert.deepEqual(r.byMonth.map((x) => x.month), ['2026-01', '2026-02']); assert.equal(r.byPayer.find((x) => x.pool).total, 500);
+});
+
+test('wallet separates currencies and preserves offsetting debts', () => {
+  const totals = balancesByCurrency([
+    { currency: 'EUR', my_balance: 3000 },
+    { currency: 'USD', my_balance: -91 },
+    { currency: 'EUR', my_balance: -3000, archived: true },
+    { currency: 'JPY', my_balance: null },
+  ]);
+  assert.deepEqual([...totals], [
+    ['EUR', { credit: 3000, debt: 3000 }],
+    ['USD', { credit: 0, debt: 91 }],
+  ]);
 });

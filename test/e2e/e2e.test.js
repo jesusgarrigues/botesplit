@@ -39,8 +39,14 @@ test('sign-up and creating a group (online)', async () => {
   await page.waitForSelector('#add');
   await page.click('[data-tab=members]'); await page.click('#ghost'); await page.fill('.modal [name=name]', 'Luis'); await page.click('.modal button.block'); await page.waitForSelector('text=Luis');
   await page.click('[data-tab=expenses]'); await page.click('#add'); await axe('new expense dialog');
+  await page.fill('#ef [name=amount]', '21.95');
+  const amounts = await page.locator('#ef [data-calc]').allTextContents();
+  assert.match(amounts[0], /10\.98/); assert.match(amounts[1], /10\.97/);
   await page.fill('#ef [name=description]', 'Dinner'); await page.fill('#ef [name=amount]', '60'); await page.click('#ef button.grow'); await page.waitForSelector('#list >> text=Dinner');
+  await page.click('#quick-pay'); await page.waitForSelector('#sf'); await page.keyboard.press('Escape');
+  await page.fill('#q', 'Dinn');
   await page.click('[data-tab=balances]'); await axe('balances'); await page.click('[data-tab=fund]'); await axe('fund'); await page.click('[data-tab=summary]'); await axe('summary'); await page.click('[data-tab=members]'); await axe('members'); await page.click('[data-tab=expenses]');
+  assert.equal(await page.inputValue('#q'), 'Dinn'); await page.fill('#q', '');
 });
 
 test('recording a payment: date and method, with the methods of the installation country', async () => {
@@ -74,6 +80,11 @@ test('offline: add, edit, delete and use the fund; balances estimated instantly'
   await page.click('[data-tab=balances]'); assert.match(await page.locator('main').innerText(), /estimated/);
   await page.click('[data-tab=expenses]'); await row('Dinner').click(); await page.click('#del'); await page.click('.modal [data-yes]');
   await netbarMatches(/3 changes waiting/);
+  await page.waitForSelector('#list >> text=Taxi');
+  const balance = await page.locator('.balance').innerText();
+  await page.click('.nav a[href="#/"]'); await page.waitForSelector('.wallet');
+  assert.equal(await page.locator('.balance').innerText(), balance);
+  await page.locator('a.item', { hasText: 'Trip' }).click(); await page.waitForSelector('#list >> text=Taxi');
   await page.click('[data-tab=members]'); await page.click('#ghost'); await page.fill('.modal [name=name]', 'Zoe'); await page.click('.modal button.block');
   await page.waitForSelector('.toast.err'); assert.match(await page.locator('.toast.err').first().innerText(), /needs internet/); await page.keyboard.press('Escape');
   await axe('offline mode with pending changes');

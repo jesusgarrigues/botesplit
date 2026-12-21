@@ -3,9 +3,20 @@ const DB = 'botesplit-local'; let dbp;
 function open() {
   return (dbp ||= new Promise((res, rej) => {
     const r = indexedDB.open(DB, 1);
+    // A suspended WebKit storage process can leave open() pending indefinitely.
+    let expired = false;
+    const timer = setTimeout(() => {
+      expired = true;
+      rej(new DOMException('IndexedDB', 'TimeoutError'));
+    }, 8000);
     r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('kv'); d.createObjectStore('outbox', { keyPath: 'seq', autoIncrement: true }).createIndex('client_id', 'client_id', { unique: true }); };
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-  }));
+    r.onsuccess = () => {
+      clearTimeout(timer);
+      if (expired) r.result.close();
+      else res(r.result);
+    };
+    r.onerror = () => { clearTimeout(timer); rej(r.error); };
+  }).catch((error) => { dbp = null; throw error; }));
 }
 const run = async (store, mode, fn) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction(store, mode); const s = t.objectStore(store); const q = fn(s); t.oncomplete = () => res(q?.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); };
 

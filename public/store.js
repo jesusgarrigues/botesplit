@@ -22,12 +22,21 @@ export class OfflineError extends Error { constructor() { super(t('No connection
 
 /** JSON request. Tracks the connection state from the real outcome of the network call. */
 export async function api(method, path, body) {
-  let r;
+  // Bound reads, including stalled response bodies, without cancelling writes.
+  const controller = method === 'GET' ? new AbortController() : null;
+  const timer = controller && setTimeout(() => controller.abort(), 12000);
+  let r, j;
   try {
-    r = await fetch(path, { method, credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-requested-with': 'botesplit', 'x-locale': getLocale() }, body: body === undefined ? undefined : JSON.stringify(body) });
+    r = await fetch(path, { signal: controller?.signal, method, credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-requested-with': 'botesplit', 'x-locale': getLocale() }, body: body === undefined ? undefined : JSON.stringify(body) });
+    j = await r.json().catch(() => null);
+    if (controller?.signal.aborted) throw new OfflineError();
   } catch { setOnline(false); throw new OfflineError(); }
+  finally { if (timer) clearTimeout(timer); }
   setOnline(true);
-  const j = await r.json().catch(() => ({}));
+  if (path === '/api/config' && r.ok && (typeof j?.first_run !== 'boolean' || !Array.isArray(j.providers))) {
+    throw new Error(t('Internal error'));
+  }
+  j ??= {};
   if (r.status === 401 && state.user && !path.startsWith('/api/login')) { state.user = null; state.sessionExpired = true; emit(); location.hash = '#/login'; }
   if (!r.ok) { const e = new Error(j.error || `Error ${r.status}`); e.status = r.status; throw e; }
   return j;
@@ -36,7 +45,15 @@ export async function api(method, path, body) {
 /** Network-first read; with no network, the local copy (`stale: true`). */
 export async function cached(path, key = path) {
   const ck = `${state.user?.id ?? 0}:${key}`;
-  try { const data = await api('GET', path); await kv.set(ck, { data, at: Date.now() }); return { data, stale: false }; }
+  try {
+    const data = await api('GET', path);
+    const write = kv.set(ck, { data, at: Date.now() });
+    // Safari can stall opening IndexedDB. Public configuration is already usable
+    // online, so only its offline copy may be written in the background.
+    if (path === '/api/config') write.catch(() => {});
+    else await write;
+    return { data, stale: false };
+  }
   catch (e) { if (!e.offline) throw e; const c = await kv.get(ck); if (c) return { data: c.data, stale: true, at: c.at }; throw e; }
 }
 
@@ -156,3 +173,20 @@ export const loadMe = () => kv.get('me');
 
 /** After signing in: if it is a different person from the last user of this device, their local data is wiped. */
 export async function switchUser(u) { const prev = await loadMe(); if (prev && prev.id !== u.id) await wipeLocal(); await saveMe(u); }
+
+// Derive the offline summary from the same snapshot and queue as the group page.
+// Never persist the projection, so another visit cannot apply a change twice.
+export async function offlineGroups(groups) {
+  const ops = (await pendingOps()).filter((op) => op.status === 'pending');
+  if (!ops.length) return groups;
+  const userId = state.user.id;
+  return Promise.all(groups.map(async (group) => {
+    const relevant = ops.filter((op) => op.group_id === group.id || op.group_id === undefined);
+    if (!relevant.length) return group;
+    const entry = await kv.get(`${userId}:/api/groups/${group.id}/data`);
+    if (!entry || state.user?.id !== userId) return group;
+    const view = overlay(entry.data, relevant);
+    const me = view.members.find((member) => member.id === view.me);
+    return { ...group, my_balance: me?.net ?? group.my_balance, total_spent: view.totalSpent, pool_balance: view.pool.balance };
+  }));
+}

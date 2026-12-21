@@ -110,3 +110,16 @@ export function summarize(data) {
   const desc = (a, b) => b.total - a.total;
   return { byCategory: rows(cat, 'category').sort(desc), byMonth: rows(month, 'month').sort((a, b) => a.month.localeCompare(b.month)), byPayer: rows(payer, 'name').map((r) => (r.name === POOL ? { name: 'Common fund', total: r.total, pool: true } : r)).sort(desc), byConsumer: rows(cons, 'name').sort(desc) };
 }
+
+/** Outstanding group balances in minor units, including archived groups. */
+export function balancesByCurrency(groups) {
+  const totals = new Map();
+  for (const { currency, my_balance: balance } of groups) {
+    if (!Number.isSafeInteger(balance)) continue;
+    if (!totals.has(currency)) totals.set(currency, { credit: 0, debt: 0 });
+    const row = totals.get(currency);
+    if (balance > 0) row.credit += balance;
+    else row.debt -= balance;
+  }
+  return totals;
+}
