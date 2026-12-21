@@ -40,7 +40,7 @@ export function computeShares(type, total, parts) {
  *          pool_moves:[{member_id,kind,amount}], settlements:[{from_member,to_member,amount}] }
  */
 export function computeBalances(data) {
-  const m = new Map(data.members.map((x) => [x.id, { ...x, paid: 0, owed: 0, deposits: 0, withdrawals: 0, sent: 0, received: 0 }]));
+  const m = new Map(data.members.map((x) => [x.id, { ...x, paid: 0, owed: 0, deposits: 0, withdrawals: 0, sent: 0, received: 0, adjustment: 0 }]));
   const at = (id) => m.get(id);
   let poolSpent = 0; let totalSpent = 0;
   for (const e of data.expenses) {
@@ -49,8 +49,22 @@ export function computeBalances(data) {
     for (const s of e.shares) if (at(s.member_id)) at(s.member_id).owed += s.share;
   }
   for (const p of data.pool_moves) if (at(p.member_id)) at(p.member_id)[p.kind === 'deposit' ? 'deposits' : 'withdrawals'] += p.amount;
-  for (const s of data.settlements) { if (at(s.from_member)) at(s.from_member).sent += s.amount; if (at(s.to_member)) at(s.to_member).received += s.amount; }
-  const members = [...m.values()].map((x) => ({ ...x, net: x.deposits - x.withdrawals + x.paid + x.sent - x.received - x.owed }));
+  for (const s of data.settlements) {
+    const from = at(s.from_member), to = at(s.to_member);
+    if (s.kind === 'forgive') {
+      if (from) from.adjustment += s.amount;
+      if (to) to.adjustment -= s.amount;
+      continue;
+    }
+    const payer = at(s.actual_payer) || from;
+    if (payer) payer.sent += s.amount;
+    if (to) to.received += s.amount;
+    if (s.kind === 'gift' && payer && from) {
+      payer.adjustment -= s.amount;
+      from.adjustment += s.amount;
+    }
+  }
+  const members = [...m.values()].map((x) => ({ ...x, net: x.adjustment + x.deposits - x.withdrawals + x.paid + x.sent - x.received - x.owed }));
   const deposits = members.reduce((a, x) => a + x.deposits, 0);
   const withdrawals = members.reduce((a, x) => a + x.withdrawals, 0);
   const pool = { deposits, withdrawals, spent: poolSpent, balance: deposits - withdrawals - poolSpent };

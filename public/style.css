@@ -186,3 +186,39 @@ label{font-weight:550;margin-block:14px 6px}
 .expense-options summary{padding:14px 0;color:var(--pri);cursor:pointer;font-weight:600}
 #ef>.row:has(button[type=button]),#ef>.row:has(button.grow){position:sticky;bottom:0;background:var(--card);padding-block:10px}
 #ef button.grow{min-height:48px}
+
+/* Funding choices, settlement review and delivery channels */
+.choices {border:0;padding:0;margin:12px 0;min-width:0}
+.choices legend {font-weight:600;margin-bottom:8px}
+.choices label,.channel,.debt-summary {display:flex;align-items:center;gap:12px}
+.choices label {color:var(--text);border:1px solid var(--line);border-radius:16px;margin:6px 0;padding:14px;cursor:pointer}
+.choices label:has(:checked) {background:var(--pri-t);border-color:var(--pri)}
+.choices input,.channel input {flex:none;accent-color:var(--pri);width:20px;height:20px;margin:0}
+.choices b,.choices small {display:block}
+.choices b {font-size:1rem}
+.choices small {color:var(--muted);font-size:.87rem;font-weight:400;margin-top:3px}
+.channel {padding:12px 0;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.channel .grow {min-width:100px;overflow-wrap:anywhere}
+.channel:last-child {border-bottom:0}
+.channel label {min-height:44px;min-width:44px;justify-content:center;margin:0}
+.guide {border-top:1px solid var(--line);margin-top:12px}
+.guide summary {padding:14px 2px;font-weight:600;cursor:pointer}
+.debt-summary {background:var(--pri-t);border-radius:18px;padding:18px;justify-content:space-between;flex-wrap:wrap;overflow-wrap:anywhere}
+.debt-summary strong {font-size:1.55rem;letter-spacing:-.03em}
+.settle-row {padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.settle-row:last-child {padding-bottom:0;border-bottom:0}
+.settle-row .row+.row {margin-top:14px;flex-wrap:wrap}
+.settle-row button.sm {flex:1;min-height:44px;border-radius:22px}
+.settle-row strong {font-size:1.24rem}
+.intro {background:var(--pri-t)}
+#sf:has(.choices)>button.block {position:sticky;bottom:0}
+#sf .choices legend {padding:10px 0 0}
+#sf .choices {margin-bottom:0}
+#sf .debt-summary strong {font-variant-numeric:tabular-nums}
+.fund-actions {display:grid;gap:10px;margin-bottom:16px}
+.fund-actions button {min-height:48px}
+.channel [data-channel] {appearance:none;width:44px;height:26px;min-height:0;border-radius:20px;padding:2px;background:var(--muted);cursor:pointer}
+.channel [data-channel]::before {content:"";display:block;width:20px;height:20px;border-radius:50%;background:white}
+.channel [data-channel]:checked {background:var(--pri)}
+.channel [data-channel]:checked::before {margin-inline-start:auto}
+@media(forced-colors:active){.channel [data-channel]{appearance:auto}}

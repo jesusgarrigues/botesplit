@@ -39,7 +39,7 @@ export async function communityView(id, { shell, loading, setRefresh }) {
   $('#gorates')?.addEventListener('click', (e) => { e.preventDefault(); cTab = 'rates'; refresh(); });
 
   if (cTab === 'groups') {
-    $('#ng').onclick = () => newGroupModal({ fixed: c.id, onDone: (gid) => { location.hash = `#/g/${gid}`; } });
+    $('#ng').onclick = () => newGroupModal({ fixed: c.id, onDone: (gid, mode) => { location.hash = `#/g/${gid}?start=${mode}`; } });
     $('#eg').onclick = guard(async () => {
       const mine = (await api('GET', '/api/groups')).filter((g) => !g.community_id); if (!mine.length) throw new Error(t('You have no standalone groups to add.'));
       modal(t('Add an existing group'), `<form><label>${esc(t('Group'))}</label><select name="g">${mine.map((g) => `<option value="${g.id}">${esc(g.name)} (${esc(g.currency)})</option>`).join('')}</select><p class="muted small">${esc(t('Its members become people of this community.'))}</p><button class="block">${esc(t('Add'))}</button></form>`, (b, close) => {

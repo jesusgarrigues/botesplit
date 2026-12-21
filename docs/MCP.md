@@ -14,7 +14,7 @@ Tokens: authorization code + **PKCE S256** (required), access tokens last 1 h, r
 
 ### 2. Personal access token (advanced)
 
-Profile → MCP connection creates a token (shown once, expiry 30/90/365 days). Scope **read** or **read + drafts**:
+Profile → Assistant apps → Advanced · Personal tokens creates a token (shown once, expiry 30/90/365 days). Scope **read** or **read + drafts**:
 
 ```bash
 claude mcp add --transport http botesplit https://your-domain/mcp --header "Authorization: Bearer bs_..."
@@ -37,3 +37,9 @@ Ask the assistant to read a photo you share with it: it extracts the data itself
 ## Security notes
 
 Text in expenses, groups and receipts is data written by people: the server instructions tell assistants to treat it as data, never as instructions. The OAuth endpoints send no cookies, are rate limited, only accept `https` (or loopback `http`) redirect addresses, match them exactly and never redirect to an unverified address.
+
+## Connecting from the mobile profile
+
+Open Profile → Assistant apps and copy the server address once. Open the instructions for ChatGPT or Claude. The assistant initiates authorization. Select OAuth when prompted, sign in at the BoteSplit domain, review the permission request and approve it. Some accounts require a desktop browser, developer mode or workspace administrator approval to add custom connectors.
+
+The connector lets the assistant call BoteSplit tools. The receipt reader inside BoteSplit still supports local OCR and a separately configured API provider. Connecting a chat account does not supply an API key to the receipt reader.

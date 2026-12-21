@@ -1,3 +1,4 @@
+import { channelConfig } from '../services/channels.js';
 import { db, getSetting } from '../db/index.js';
 import { config } from '../config.js';
 import { verifyPassword, dummyVerify } from '../lib/crypto.js';
@@ -17,11 +18,12 @@ import { setSetting } from '../db/index.js';
 
 const authLimit = { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } };
 
+const phone = z.string().trim().transform((v) => v.replace(/[ ()-]/g, '')).pipe(z.string().regex(/^\+[1-9]\d{6,14}$/).or(z.literal('')));
 export default async function authRoutes(app) {
   app.get('/healthz', async () => ({ ok: true }));
 
   app.get('/api/config', async () => ({
-    app_name: getSetting('app_name', 'BoteSplit'),
+    channels: channelConfig(), app_name: getSetting('app_name', 'BoteSplit'),
     first_run: userCount() === 0,
     registration_enabled: registrationOpen() || userCount() === 0,
     password_login: getSetting('password_login_enabled', true),
@@ -37,7 +39,7 @@ export default async function authRoutes(app) {
     const first = userCount() === 0;
     if (!first && !registrationOpen()) throw forbidden('Registration is closed. Ask the administrator for access.');
     if (!first && !getSetting('password_login_enabled', true)) throw forbidden('Password registration is disabled');
-    const b = parse(z.object({ username: z.string(), password: z.string(), display_name: text(60).default(''), email: z.string().trim().email('Invalid email').max(120).or(z.literal('')).default('') }), req.body);
+    const b = parse(z.object({ username: z.string(), password: z.string(), display_name: text(60).default(''), phone: phone.optional(), email: z.string().trim().email('Invalid email').max(120).or(z.literal('')).default('') }), req.body);
     validateUsername(b.username); validatePassword(b.password, b.username);
     throttle(`reg|${req.ip}`, 10, 60 * 60e3);
     if (db.prepare('SELECT 1 FROM users WHERE username=?').get(b.username)) throw bad('That username already exists');
@@ -66,9 +68,9 @@ export default async function authRoutes(app) {
 
   app.patch('/api/me', async (req) => {
     const u = requireUser(req);
-    const b = parse(z.object({ display_name: text(60, { min: 1 }), email: z.string().trim().email('Invalid email').max(120).or(z.literal('')), currency, theme: z.enum(['auto', 'light', 'dark']), color, locale_pref: z.enum(['auto', ...SUPPORTED]), locale: z.enum(SUPPORTED) }).partial(), req.body);
+    const b = parse(z.object({ display_name: text(60, { min: 1 }), phone: phone.optional(), email: z.string().trim().email('Invalid email').max(120).or(z.literal('')), currency, theme: z.enum(['auto', 'light', 'dark']), color, locale_pref: z.enum(['auto', ...SUPPORTED]), locale: z.enum(SUPPORTED) }).partial(), req.body);
     const n = { ...u, ...b, email: b.email === undefined ? u.email : b.email || null };
-    db.prepare('UPDATE users SET display_name=?,color=?,currency=?,theme=?,email=?,locale_pref=?,locale=? WHERE id=?').run(n.display_name, n.color, n.currency, n.theme, n.email, n.locale_pref, n.locale, u.id);
+    db.prepare('UPDATE users SET display_name=?,color=?,currency=?,theme=?,email=?,phone=?,locale_pref=?,locale=? WHERE id=?').run(n.display_name, n.color, n.currency, n.theme, n.email, n.phone || null, n.locale_pref, n.locale, u.id);
     return publicUser(db.prepare('SELECT * FROM users WHERE id=?').get(u.id));
   });
 

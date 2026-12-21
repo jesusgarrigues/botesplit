@@ -36,7 +36,7 @@ export function groupData(groupId) {
     members,
     expenses: expenses.map((e) => ({ ...e, from_pool: !!e.from_pool, shares: sh.get(e.id) || [] })),
     pool_moves: db.prepare('SELECT * FROM pool_moves WHERE group_id=? ORDER BY date DESC, id DESC').all(groupId),
-    settlements: db.prepare('SELECT * FROM settlements WHERE group_id=? ORDER BY date DESC, id DESC').all(groupId).map((s) => ({ ...s, parts: parts.get(s.id) || [{ method: s.method, amount: s.amount }] })),
+    settlements: db.prepare('SELECT * FROM settlements WHERE group_id=? ORDER BY date DESC, id DESC').all(groupId).map((s) => ({ ...s, parts: s.kind === 'forgive' ? [] : parts.get(s.id) || [{ method: s.method, amount: s.amount }] })),
   };
 }
 export const groupBalances = (groupId) => computeBalances(groupData(groupId));

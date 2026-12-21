@@ -34,3 +34,13 @@ This is a living list: apps launch, merge and disappear. Please send corrections
 ## Combining methods
 
 A payment can use several methods at once (e.g. 3 € cash + 10 € Bizum + 3 € transfer); the parts must add up to the amount. See [COMMUNITIES](COMMUNITIES.md).
+
+## Individual group balances
+
+A suggested transfer can be recorded in full or in part. The app records money already transferred outside BoteSplit.
+
+- **Advance** credits the actual payer and reduces the recipient's credit. The original debtor still owes the group. The transfer plan can redistribute who repays whom after netting.
+- **Gift** credits the original debtor, records who actually paid, and leaves the donor's net balance unchanged.
+- **Forgiveness** reduces the creditor's claim and the debtor's debt equally. It creates no cash movement and contributes nothing to spending.
+
+Only the actual payer can record a gift or advance. Only the creditor can waive a debt. The server validates the current individual transfer amount on each new operation, including offline sync. Only the author can reverse these special entries. Household and community totals continue to use individual group balances. Fund deposits and withdrawals remain separate.

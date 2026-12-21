@@ -1,3 +1,4 @@
+import { channelConfig, requestCode, verifyCode } from '../services/channels.js';
 import { db, getSetting } from '../db/index.js';
 import { rand, sha256 } from '../lib/crypto.js';
 import { bad } from '../lib/errors.js';
@@ -8,6 +9,35 @@ import { audit } from '../services/audit.js';
 import { origin } from './passkeys.js';
 
 export default async function meRoutes(app) {
+  const channelId = z.enum(['email', 'sms', 'telegram']);
+  app.get('/api/me/channels', async (req) => {
+    const u = requireUser(req);
+    return { available: channelConfig(), bot: process.env.TELEGRAM_BOT_NAME || '',
+      items: db.prepare('SELECT channel,verified,enabled,expires FROM alert_channels WHERE user_id=?').all(u.id) };
+  });
+  app.post('/api/me/channels/request', { config: { rateLimit: { max: 8, timeWindow: '15 minutes' } } }, async (req) => {
+    const u = requireUser(req);
+    const { channel, chat } = parse(z.object({ channel: channelId, chat: z.string().max(16).optional() }), req.body);
+    await requestCode(u, channel, chat);
+    return { ok: true };
+  });
+  app.post('/api/me/channels/verify', async (req) => {
+    const u = requireUser(req);
+    const { channel, code } = parse(z.object({ channel: channelId, code: z.string().max(10) }), req.body);
+    verifyCode(u, channel, code);
+    return { ok: true };
+  });
+  app.put('/api/me/channels', async (req) => {
+    const u = requireUser(req);
+    const { channel, enabled } = parse(z.object({ channel: channelId, enabled: z.boolean() }), req.body);
+    if (!db.prepare('UPDATE alert_channels SET enabled=? WHERE user_id=? AND channel=? AND verified=1').run(+enabled, u.id, channel).changes) throw bad('Invalid request');
+    return { ok: true };
+  });
+  app.delete('/api/me/channels/telegram', async (req) => {
+    db.prepare("DELETE FROM alert_channels WHERE user_id=? AND channel='telegram'").run(requireUser(req).id);
+    return { ok: true };
+  });
+
   // Alerts: users only see (and configure) the types the administrator has enabled.
   app.get('/api/me/notifications', async (req) => {
     const u = requireUser(req); const en = enabledTypes();

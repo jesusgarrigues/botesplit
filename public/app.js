@@ -1,3 +1,4 @@
+import { phoneField, inviteVerification } from './channels.js';
 import { balancesByCurrency } from '/shared/finance.js';
 import { icon, $, $$, esc, state, api, signed, toast, modal, guard, applyTheme, autoLabel, passkeysSupported, loginWithPasskey, registerPasskey } from './ui.js';
 import { cached, offlineGroups, net, onChange, onSynced, flush, counts, loadMe, saveMe, switchUser } from './store.js';
@@ -66,7 +67,7 @@ async function authView(params) {
       <div class="card">
       ${passkeysSupported() && !cfg.first_run ? `<button class="block" id="pk">${icon('lock')} ${esc(t('Sign in with fingerprint or face'))}</button><div class="sep">${esc(t('or'))}</div>` : ''}
       ${cfg.password_login || cfg.first_run ? `<form id="f"><label>${esc(t('Username'))}</label><input name="username" autocomplete="username" autocapitalize="none" required minlength="3">
-        ${mode === 'register' ? `<label>${esc(t('Display name'))}</label><input name="display_name" autocomplete="name"><label>${esc(t('Email (optional)'))}</label><input name="email" type="email" autocomplete="email">` : ''}
+        ${mode === 'register' ? `<label>${esc(t('Display name'))}</label><input name="display_name" autocomplete="name"><label>${esc(t('Email (optional)'))}</label><input name="email" type="email" autocomplete="email" maxlength="120">${phoneField()}` : ''}
         <label>${esc(t('Password'))}</label><input name="password" type="password" autocomplete="${mode === 'register' ? 'new-password' : 'current-password'}" required minlength="${mode === 'register' ? 10 : 1}" ${mode === 'register' ? 'aria-describedby="pwh"' : ''}>
         ${mode === 'register' ? `<p id="pwh" class="muted small">${esc(t('At least 10 characters. A long phrase is better than a “weird” password.'))}</p>` : ''}
         <p></p><button class="block">${esc(mode === 'register' ? t('Create account') : t('Sign in'))}</button></form>
@@ -77,7 +78,7 @@ async function authView(params) {
     $('#lang').onchange = async (e) => { await setLocale(e.target.value); state.config = (await cached('/api/config')).data; draw(); };
     $('#sw')?.addEventListener('click', (e) => { e.preventDefault(); mode = mode === 'login' ? 'register' : 'login'; draw(); });
     $('#pk')?.addEventListener('click', guard(async () => { state.user = await loginWithPasskey(); await afterLogin(); }));
-    $('#f')?.addEventListener('submit', guard(async (e) => { e.preventDefault(); state.user = await api('POST', mode === 'register' ? '/api/register' : '/api/login', Object.fromEntries(new FormData(e.target))); await afterLogin(); }));
+    $('#f')?.addEventListener('submit', guard(async (e) => { e.preventDefault(); state.user = await api('POST', mode === 'register' ? '/api/register' : '/api/login', Object.fromEntries(new FormData(e.target))); await afterLogin(); if (mode === 'register') inviteVerification(); }));
   };
   draw();
 }
@@ -124,7 +125,7 @@ async function groupsView() {
     ${actions.length ? `<div class="card" role="region" aria-label="${esc(t('Proposed by an assistant'))}"><h3>🤖 ${esc(t('Proposed by an assistant'))}</h3>${actions.map((a) => `<div class="row sb" style="padding:6px 0"><span>${esc(a.summary)}<span class="muted small" style="display:block">${esc(a.app || '')}</span></span><span class="row"><button class="sm" data-act-ok="${a.id}">${esc(t('Confirm'))}</button><button class="ghost sm" data-act-no="${a.id}">${esc(t('Reject'))}</button></span></div>`).join('')}</div>` : ''}
     ${wallet(groups)}
     <div class="wallet-actions">
-    <div class="row"><button class="grow" id="new">${icon('plus')} ${esc(t('New group'))}</button><button class="ghost grow" id="join">${icon('link')} ${esc(t('Join with a code'))}</button></div>
+    <div class="row"><button class="grow" id="new">${icon('plus')} ${esc(t('Group or fund'))}</button><button class="ghost grow" id="join">${icon('link')} ${esc(t('Join with a code'))}</button></div>
     <button class="ghost block" id="newc">${icon('home')} ${esc(t('New community'))}</button>
     </div>
     ${communities.length ? `<h2 class="section-title">${esc(t('Communities'))}</h2>${communities.map((c) => `<a href="#/c/${c.id}" class="card item" style="display:flex;color:inherit"><span class="cat" aria-hidden="true">${icon('home')}</span><span class="grow"><b>${esc(c.name)}</b> <span class="chip">${esc(c.currency)}</span><span class="muted small" style="display:block">${esc(tp('{count} group', '{count} groups', c.groups))} · ${esc(tp('{count} person', '{count} people', c.people))}</span></span></a>`).join('')}` : ''}
@@ -139,7 +140,7 @@ async function groupsView() {
   $$('[data-act-no]').forEach((b) => (b.onclick = guard(async () => { await api('DELETE', `/api/actions/${b.dataset.actNo}`); groupsView(); })));
   $('#pk-on')?.addEventListener('click', guard(async () => { await registerPasskey(navigator.platform || t('This device')); toast(t('Quick access turned on')); groupsView(); }));
   $('#pk-no')?.addEventListener('click', () => { localStorage.setItem('pk-dismissed', '1'); groupsView(); });
-  $('#new').onclick = () => newGroupModal({ communities, onDone: (id) => { location.hash = `#/g/${id}`; } });
+  $('#new').onclick = () => newGroupModal({ communities, onDone: (id, mode) => { location.hash = `#/g/${id}?start=${mode}`; } });
   $('#newc').onclick = () => newCommunityModal({ onDone: (id) => { location.hash = `#/c/${id}`; } });
   $('#join').onclick = () => modal(t('Join a group'), `<form><label>${esc(t('Invitation code or link'))}</label><input name="code" required><p></p><button class="block">${esc(t('Continue'))}</button></form>`, (b, close) => {
     $('form', b).onsubmit = (e) => { e.preventDefault(); const v = new FormData(e.target).get('code').trim(); close(); location.hash = `#/join/${v.split('/').pop()}`; };

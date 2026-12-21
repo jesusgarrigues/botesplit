@@ -16,6 +16,11 @@ export async function groupView(id, { shell, loading, setRefresh }) {
   if (!stale) cached('/api/groups').catch(() => {}); // keeps the saved group list fresh for offline use
   const [ops, drafts] = await Promise.all([pendingOps(), net.online ? api('GET', `/api/drafts?group_id=${data.group.id}`).catch(() => []) : []]);
   if (location.hash.split('?')[0] !== `#/g/${id}`) return;
+  const start = new URLSearchParams(location.hash.split('?')[1]).get('start');
+  if (start) {
+    gTab = start === 'fund' ? 'fund' : 'expenses';
+    history.replaceState(null, '', `#/g/${id}`);
+  }
   const v = overlay(data, ops.filter((o) => o.group_id === data.group.id || o.group_id === undefined));
   const g = v.group; const cur = g.currency; const mem = Object.fromEntries(v.members.map((m) => [m.id, m]));
   const me = mem[data.me]; const isAdmin = ['owner', 'admin'].includes(data.my_role);
@@ -36,19 +41,41 @@ export async function groupView(id, { shell, loading, setRefresh }) {
   const expItem = (e) => `<button class="item" data-exp="${esc(e.id)}" aria-label="${esc(t('{description}, {amount}. Edit', { description: e.description, amount: money(e.amount, cur) }))}"><span class="cat" aria-hidden="true">${CAT_ICON[e.category] || '🧾'}</span>
     <span class="grow"><b>${esc(e.description)}</b> ${e._pending ? pendingChip() : ''}${e.receipt_id || e.receipt_local ? ` <span aria-label="${esc(t('Has a receipt'))}">📎</span>` : ''}<span class="muted small" style="display:block">${fmtDate(e.date)} · ${e.from_pool ? `💰 ${esc(poolName())}` : esc(t('paid by {name}', { name: mem[e.paid_by]?.name || '?' }))}</span></span>
     <span class="right"><span class="amount">${money(e.amount, cur)}</span>${mine(e) ? `<span class="muted small" style="display:block">${esc(t('you: {amount}', { amount: money(mine(e).share, cur) }))}</span>` : ''}</span></button>`;
-  const setl = (s) => `<div class="item static"><div class="grow">${esc(t('{from} paid {to}', { from: nameOf(s.from_member), to: nameOf(s.to_member) }))} ${s._pending ? pendingChip() : ''}<div class="muted small">${fmtDate(s.date)} · ${esc(partsLabel(s.parts))}${s.note ? ` · ${esc(s.note)}` : ''}</div></div><span class="amount">${money(s.amount, cur)}</span><button class="icon" data-del-s="${esc(s.id)}" aria-label="${esc(t('Delete payment'))}">🗑️</button></div>`;
+  const setl = (s) => {
+    const names = { from: nameOf(s.actual_payer || s.from_member), to: nameOf(s.to_member), debtor: nameOf(s.covered_member || s.from_member) };
+    const title = s.kind === 'forgive' ? t('{to} forgave a debt of {debtor}', names)
+      : s.covered_member ? t('{from} paid {to} for {debtor}', names) : t('{from} paid {to}', names);
+    const detail = s.kind === 'forgive' ? t('No money moved') : partsLabel(s.parts);
+    const canDelete = !g.archived && (!s.kind || s.kind === 'payment' || s.created_by === state.user.id || s._pending);
+    return `<div class="item static"><div class="grow">${esc(title)} ${s._pending ? pendingChip() : ''}
+      <div class="muted small">${fmtDate(s.date)} · ${esc(detail)} ${s.covered_member ? esc(s.kind === 'gift' ? t('Gift') : t('Advance')) : ''}${s.note ? ` · ${esc(s.note)}` : ''}</div></div>
+      <span class="amount">${money(s.amount, cur)}</span>${canDelete ? `<button class="icon" data-del-s="${esc(s.id)}" aria-label="${esc(t('Delete payment'))}">🗑️</button>` : ''}</div>`;
+  };
+  const personalDebts = v.suggestions.filter((s) => s.from !== 'pool' && s.to !== 'pool' && s.from !== data.me);
+  const debtButton = (s) => {
+    const i = personalDebts.indexOf(s);
+    if (i < 0 || g.archived) return '';
+    return `<button class="ghost sm" data-debt="${i}">${esc(s.to === data.me ? t('Forgive debt') : t('Pay for someone'))}</button>`;
+  };
+  const alternatives = () => !v.unit_suggestions || g.archived || !personalDebts.length ? '' : `<div class="card"><h3>${esc(t('Individual debts'))}</h3>
+    ${personalDebts.map((s) => `<div class="channel"><div class="grow">${esc(nameOf(s.from))} → ${esc(nameOf(s.to))}<div class="amount">${money(s.amount, cur)}</div></div>
+      ${debtButton(s)}</div>`).join('')}</div>`;
 
   const tabHtml = {
     expenses: () => `${drafts.length ? `<div class="card" role="region" aria-label="${esc(t('Drafts to review'))}"><h3>🤖 ${esc(t('Drafts to review'))}</h3><p class="muted small">${esc(t('Your assistant proposed these. Nothing is charged until you confirm.'))}</p>${drafts.map((d) => `<button class="item" data-draft="${d.id}"><span class="cat" aria-hidden="true">${CAT_ICON[d.category] || '🧾'}</span><span class="grow"><b>${esc(d.description)}</b><span class="muted small" style="display:block">${d.date ? fmtDate(d.date) : ''}</span></span><span class="amount">${money(d.amount, cur)}</span></button>`).join('')}</div>` : ''}
       <div class="row" style="margin-bottom:8px"><input id="q" type="search" aria-label="${esc(t('Search expenses'))}" placeholder="${esc(t('Search expenses…'))}" style="flex:2"><select id="cf" aria-label="${esc(t('Filter by category'))}" style="flex:1"><option value="">${esc(t('All'))}</option>${Object.entries(catNames).map(([k, vv]) => `<option value="${k}">${esc(vv)}</option>`).join('')}</select></div>
       <div class="card list" id="list">${v.expenses.length ? v.expenses.map(expItem).join('') : `<div class="empty">${esc(t('No expenses yet.'))}<br>${esc(t('Tap “Expense” to add the first one.'))}</div>`}</div>`,
-    balances: () => `<div class="card"><h3>${esc(t('How to settle up'))}</h3>${v.unit_suggestions ? `<p class="muted small">${esc(t('People who pay together are shown as one payer.'))}</p>` : ''}${plan.length ? plan.map((s, i) => `<div class="item static"><div class="grow"><b>${esc(s.from_label || nameOf(s.from))}</b> → <b>${esc(s.to_label || nameOf(s.to))}</b><div class="amount">${money(s.amount, cur)}</div></div>
-        <button class="sm ghost" data-settle="${i}">${esc(t('Record payment'))}</button></div>`).join('') : `<div class="empty">${esc(t('All settled ✔'))}</div>`}</div>
+    balances: () => `<div class="card"><h3>${esc(t('How to settle up'))}</h3>${v.unit_suggestions ? `<p class="muted small">${esc(t('People who pay together are shown as one payer.'))}</p>` : ''}${plan.length ? plan.map((s, i) => `<div class="settle-row"><div class="row sb"><b>${esc(s.from_label || nameOf(s.from))} → ${esc(s.to_label || nameOf(s.to))}</b><strong class="amount">${money(s.amount, cur)}</strong></div>
+        ${g.archived ? '' : `<div class="row"><button class="sm" data-settle="${i}">${esc(t('Record payment'))}</button>${debtButton(s)}</div>`}</div>`).join('') : `<div class="empty">${esc(t('All settled ✔'))}</div>`}</div>
+      ${alternatives()}
       <div class="card"><h3>${esc(t('Balances'))}${ops.some((o) => o.status === 'pending') ? ` <span class="chip gray">${esc(t('estimated, with pending changes'))}</span>` : ''}</h3>${v.members.map((m) => `<div class="item static">${avatar(m.name, m.color)}<div class="grow"><b>${esc(m.name)}</b>${m.user_id ? '' : ` <span class="chip gray">${esc(t('no account'))}</span>`}
         <div class="muted small">${esc(t('paid {paid} · consumed {owed}', { paid: money(m.paid, cur), owed: money(m.owed, cur) }))}${g.pool_enabled ? ` · ${esc(t('fund {amount}', { amount: money(m.deposits - m.withdrawals, cur) }))}` : ''}</div></div>${signed(m.net, cur)}</div>`).join('')}</div>
       <div class="card"><h3>${esc(t('Recorded payments'))}</h3>${v.settlements.length ? v.settlements.map(setl).join('') : `<p class="muted">${esc(t('No payments yet.'))}</p>`}</div>`,
-    fund: () => `<div class="stats"><div class="stat"><span class="muted small">${esc(t('Fund balance'))}</span><b class="${v.pool.balance < 0 ? 'neg' : ''}">${money(v.pool.balance, cur)}</b></div><div class="stat"><span class="muted small">${esc(t('Spent from the fund'))}</span><b>${money(v.pool.spent, cur)}</b></div></div>
-      <div class="row" style="margin-bottom:12px"><button class="grow" id="dep">${icon('plus')} ${esc(t('Deposit'))}</button><button class="ghost grow" id="wd">↩️ ${esc(t('Withdraw'))}</button></div>
+    fund: () => `${!v.pool_moves.length ? `<div class="card intro"><h3>${esc(t('Common fund'))}</h3>${esc(t('Contribute money first. Pay from the fund or out of pocket.'))}</div>` : ''}
+      ${g.archived ? '' : `<div class="fund-actions">
+        <div class="row"><button class="grow" id="dep">${icon('plus')} ${esc(t('Deposit'))}</button><button class="ghost grow" id="wd">${esc(t('Withdraw'))}</button></div>
+        <button class="ghost block" id="add">${icon('plus')} ${esc(t('Expense'))} · ${esc(poolName())}</button>
+      </div>`}
       <div class="card"><h3>${esc(t('Contributed by each member'))}</h3>${v.members.map((m) => `<div class="row sb" style="padding:6px 0"><span>${esc(m.name)}</span><span class="amount">${money(m.deposits - m.withdrawals, cur)}</span></div>`).join('')}</div>
       <div class="card"><h3>${esc(t('Movements'))}</h3>${v.pool_moves.length ? v.pool_moves.map((p) => `<div class="item static"><div class="grow"><b>${esc(nameOf(p.member_id))}</b> ${esc(p.kind === 'deposit' ? t('deposited') : t('withdrew'))} ${p._pending ? pendingChip() : ''}<div class="muted small">${fmtDate(p.date)}${p.note ? ` · ${esc(p.note)}` : ''}</div></div>
         <span class="amount ${p.kind === 'deposit' ? 'pos' : 'neg'}">${p.kind === 'deposit' ? '+' : '−'}${money(p.amount, cur)}</span><button class="icon" data-del-p="${esc(p.id)}" aria-label="${esc(t('Delete movement'))}">🗑️</button></div>`).join('') : `<p class="muted">${esc(t('No movements.'))}</p>`}</div>`,
@@ -84,21 +111,25 @@ export async function groupView(id, { shell, loading, setRefresh }) {
       ${needReview ? `<button class="block ghost" id="review" style="margin-bottom:12px;border-color:var(--warn);color:var(--warn)">⚠️ ${esc(t('Some changes need your review'))}</button>` : ''}
       ${data.community ? `<p><a class="chip" href="#/c/${data.community.id}">👥 ${esc(data.community.name)}</a></p>` : ''}
       <section class="wallet">
+        ${gTab === 'fund' ? `
+        <div class="row sb"><span>${esc(t('Fund balance'))}</span><strong>${esc(cur)}</strong></div>
+        <div class="balance"><span class="amount">${money(v.pool.balance, cur)}</span></div>
+        <div class="row sb wallet-foot"><span>${esc(t('Spent from the fund'))}</span><b>${money(v.pool.spent, cur)}</b></div>` : `
         <div class="row sb"><span>${esc(t('Your balance'))}</span><strong>${esc(cur)}</strong></div>
         <div class="balance">${signed(me.net, cur)}</div>
         <div class="row sb wallet-foot"><span>${esc(t(me.net > 0 ? 'you are owed' : me.net < 0 ? 'you owe' : 'settled'))}</span>
           <span>${esc(t('Total spent'))} · <b>${money(v.totalSpent, cur)}</b></span></div>
-        ${gTab !== 'balances' && !g.archived && plan.some(involvesMe) ? `<button id="quick-pay" class="block">${esc(t('Record payment'))}</button>` : ''}
+        ${gTab !== 'balances' && !g.archived && plan.some(involvesMe) ? `<button id="quick-pay" class="block">${esc(t('Record payment'))}</button>` : ''}`}
       </section>
       <div class="tabs" role="tablist" aria-label="${esc(t('Group sections'))}">${tabs.map(([k, vv]) => `<button role="tab" id="tab-${k}" aria-selected="${gTab === k}" aria-controls="tab" tabindex="${gTab === k ? 0 : -1}" class="${gTab === k ? 'on' : ''}" data-tab="${k}">${esc(vv)}</button>`).join('')}</div>
       <div id="tab" role="tabpanel" aria-labelledby="tab-${gTab}">${tabHtml[gTab]()}</div>
-      ${g.archived ? '' : `<button class="fab" id="add">${icon('plus')} ${esc(t('Expense'))}</button>`}`, { back: '#/' });
+      ${g.archived || gTab !== 'expenses' ? '' : `<button class="fab" id="add">${icon('plus')} ${esc(t('Expense'))}</button>`}`, { back: '#/' });
 
     const active = $('.tabs .on');
     if (active) active.parentElement.scrollLeft += active.getBoundingClientRect().left - active.parentElement.getBoundingClientRect().left - (active.parentElement.clientWidth - active.offsetWidth) / 2;
     $$('[data-tab]').forEach((b) => { b.onclick = () => { selectTab(b.dataset.tab); };
       b.onkeydown = (e) => { const i = tabs.findIndex((x) => x[0] === gTab); const dir = document.dir === 'rtl' ? -1 : 1; const n = e.key === 'ArrowRight' ? i + dir : e.key === 'ArrowLeft' ? i - dir : null; if (n === null) return; selectTab(tabs[(n + tabs.length) % tabs.length][0]); }; });
-    $('#add')?.addEventListener('click', () => expenseModal(v, data.me, null, refresh));
+    $('#add')?.addEventListener('click', () => expenseModal(v, data.me, null, refresh, null, gTab === 'fund'));
     $('#review')?.addEventListener('click', () => reviewModal(refresh));
     const saved = (r) => { toast(r.state === 'queued' ? t('Saved on this device · it will sync when you are back online') : r.state === 'conflict' ? t('There is a conflict to review') : t('Saved')); refresh(); };
 
@@ -112,6 +143,45 @@ export async function groupView(id, { shell, loading, setRefresh }) {
     }
     const numId = (x) => (/^\d+$/.test(x) ? Number(x) : x);
     if (gTab === 'balances') {
+      $$('[data-debt]').forEach((btn) => { btn.onclick = () => {
+        const debt = personalDebts[btn.dataset.debt];
+        const forgive = debt.to === data.me;
+        const debtor = nameOf(debt.from);
+        const title = forgive ? t('Forgive debt') : t('Pay for someone');
+        const submit = async (kind, amount, extra = {}) => {
+          if (amount < 1 || amount > debt.amount) throw new Error(t('Invalid amount'));
+          const payload = { kind, amount, date: today(), from_member: kind === 'advance' ? data.me : debt.from, to_member: debt.to,
+            ...(forgive ? {} : { covered_member: debt.from, actual_payer: data.me }), ...extra };
+          saved(await mutate({ group_id: g.id, type: 'settlement.create', payload }));
+        };
+        if (!forgive) {
+          paymentModal({ title, currency: cur, amount: debt.amount, cover: debtor,
+            from: [me], to: [mem[debt.to]],
+            onSave: (r) => submit(r.kind, r.amount, { date: r.date, parts: r.parts, note: r.note }) });
+          return;
+        }
+        modal(title, `<form id="forgive"><div class="debt-summary"><b>${esc(debtor)}</b><strong>${money(debt.amount, cur)}</strong></div>
+          <p>${esc(t('Forgive all or part of this debt. No money changes hands.'))}</p>
+          <label>${esc(t('Amount ({currency})', { currency: cur }))}</label><input name="amount" required inputmode="decimal" value="${fromCents(debt.amount)}">
+          <p class="muted" role="status"></p><button class="block">${esc(title)}</button></form>`, (b, close) => {
+          const form = $('form', b);
+          const preview = () => {
+            let amount = 0;
+            try { amount = parseMoney(form.amount.value); } catch { /* typing */ }
+            const valid = amount > 0 && amount <= debt.amount;
+            $('button', b).disabled = !valid;
+            $('[role=status]', b).textContent = valid ? t('Remaining debt {amount}', { amount: money(debt.amount - amount, cur) }) : t('Invalid amount');
+          };
+          form.oninput = preview; preview();
+          form.onsubmit = guard(async (e) => {
+            e.preventDefault();
+            const amount = parseMoney(form.amount.value);
+            if (!await confirmBox(t('Forgive {amount} owed by {name}?', { amount: money(amount, cur), name: debtor }))) return;
+            $('button', b).disabled = true;
+            try { await submit('forgive', amount); close(); } finally { preview(); }
+          });
+        });
+      }; });
       $$('[data-del-s]').forEach((b) => (b.onclick = guard(async () => { if (await confirmBox(t('Delete this payment?'))) saved(await mutate({ type: 'settlement.delete', target_id: numId(b.dataset.delS) })); })));
     }
     const record = (s) => {
@@ -135,7 +205,8 @@ export async function groupView(id, { shell, loading, setRefresh }) {
         $('form', b).onsubmit = guard(async (e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
           const r = await mutate({ type: 'pool.create', group_id: g.id, payload: { kind, member_id: Number(f.member_id), amount: parseMoney(f.amount), date: f.date, note: f.note } }); close(); saved(r); });
       });
-      $('#dep').onclick = () => poolForm('deposit'); $('#wd').onclick = () => poolForm('withdraw');
+      $('#dep')?.addEventListener('click', () => poolForm('deposit'));
+      $('#wd')?.addEventListener('click', () => poolForm('withdraw'));
       $$('[data-del-p]').forEach((b) => (b.onclick = guard(async () => { if (await confirmBox(t('Delete this movement?'))) saved(await mutate({ type: 'pool.delete', target_id: numId(b.dataset.delP) })); })));
     }
     if (gTab === 'members') {
@@ -171,7 +242,7 @@ function memberModal(v, data, m, reload) {
 }
 
 // ---------- expense: create / edit (works offline), with receipt reading ----------
-export function expenseModal(v, meId, e, reload, draft = null) {
+export function expenseModal(v, meId, e, reload, draft = null, useFund = false) {
   const g = v.group; const cur = g.currency; const editing = !!e;
   const src = e || (draft && { description: draft.description, amount: draft.amount, date: draft.date, category: draft.category, notes: draft.notes, from_pool: !!draft.from_pool, paid_by: draft.paid_by ?? meId, shares: (draft.participants || []).map((m) => ({ member_id: m, share: 0 })), split_type: 'equal', receipt_id: draft.receipt_id }) || null;
   const partsInit = new Map((src?.shares || []).map((s) => [s.member_id, s])); const type0 = src?.split_type || 'equal';
@@ -182,7 +253,7 @@ export function expenseModal(v, meId, e, reload, draft = null) {
     <div class="expense-amount"><label>${esc(t('Amount ({currency})', { currency: cur }))}</label><input name="amount" placeholder="0.00" inputmode="decimal" required value="${src?.amount ? fromCents(src.amount) : ''}"></div>
     <label>${esc(t('Description'))}</label><input name="description" required maxlength="120" value="${esc(src?.description || '')}" placeholder="${esc(t('Dinner, fuel, rent…'))}">
     <div class="row"><div class="grow">
-    <label>${esc(t('Paid by'))}</label><select name="payer">${v.members.map((m) => `<option value="${m.id}" ${(src ? !src.from_pool && src.paid_by === m.id : m.id === meId) ? 'selected' : ''}>${esc(m.name)}${m.id === meId ? ` ${esc(t('(you)'))}` : ''}</option>`).join('')}${g.pool_enabled ? `<option value="pool" ${src?.from_pool ? 'selected' : ''}>💰 ${esc(poolName())}</option>` : ''}</select>
+    <label>${esc(t('Paid by'))}</label><select name="payer">${v.members.map((m) => `<option value="${m.id}" ${(src ? !src.from_pool && src.paid_by === m.id : !useFund && m.id === meId) ? 'selected' : ''}>${esc(m.name)}${m.id === meId ? ` ${esc(t('(you)'))}` : ''}</option>`).join('')}${g.pool_enabled ? `<option value="pool" ${src?.from_pool || useFund ? 'selected' : ''}>💰 ${esc(poolName())}</option>` : ''}</select>
     </div><div class="grow">
     <label>${esc(t('How to split'))}</label><select name="split_type"><option value="equal">${esc(t('Equally'))}</option><option value="shares">${esc(t('By shares (weights)'))}</option><option value="percent">${esc(t('By percentage'))}</option><option value="exact">${esc(t('Exact amounts'))}</option></select>
     </div></div>

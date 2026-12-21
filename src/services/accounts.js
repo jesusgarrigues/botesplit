@@ -3,11 +3,11 @@ import { hashPassword } from '../lib/crypto.js';
 
 const COLORS = ['#0f766e', '#2563eb', '#7c3aed', '#db2777', '#c2410c', '#4d7c0f', '#0e7490', '#a16207'];
 
-export async function insertUser({ username, password, display_name, email }) {
+export async function insertUser({ username, password, display_name, email, phone, email_verified = false }) {
   const first = db.prepare('SELECT COUNT(*) n FROM users').get().n === 0;
   const ph = password ? await hashPassword(password) : null;
-  const r = db.prepare('INSERT INTO users(username,email,password_hash,display_name,color,role) VALUES(?,?,?,?,?,?)')
-    .run(username, email || null, ph, display_name || username, COLORS[Math.floor(Math.random() * COLORS.length)], first ? 'admin' : 'user');
+  const r = db.prepare('INSERT INTO users(username,email,phone,email_verified,password_hash,display_name,color,role) VALUES(?,?,?,?,?,?,?,?)')
+    .run(username, email || null, phone || null, +email_verified, ph, display_name || username, COLORS[Math.floor(Math.random() * COLORS.length)], first ? 'admin' : 'user');
   return db.prepare('SELECT * FROM users WHERE id=?').get(r.lastInsertRowid);
 }
 
@@ -20,11 +20,12 @@ export function exportUserData(user) {
       members: db.prepare('SELECT id,name,role FROM members WHERE group_id=?').all(g.id),
       expenses: db.prepare('SELECT id,description,amount,paid_by,from_pool,category,split_type,date,notes FROM expenses WHERE group_id=?').all(g.id),
       pool_moves: db.prepare('SELECT id,member_id,kind,amount,date,note FROM pool_moves WHERE group_id=?').all(g.id),
-      settlements: db.prepare('SELECT id,from_member,to_member,amount,date,note FROM settlements WHERE group_id=?').all(g.id) };
+      settlements: db.prepare('SELECT id,from_member,to_member,amount,date,note,kind,actual_payer,covered_member FROM settlements WHERE group_id=?').all(g.id) };
   });
   return {
     exported_at: new Date().toISOString(),
-    profile: { id: user.id, username: user.username, email: user.email, display_name: user.display_name, currency: user.currency, created_at: user.created_at },
+    channels: db.prepare('SELECT channel,destination,verified,enabled FROM alert_channels WHERE user_id=?').all(user.id),
+    profile: { id: user.id, username: user.username, email: user.email, phone: user.phone, email_verified: !!user.email_verified, display_name: user.display_name, currency: user.currency, created_at: user.created_at },
     passkeys: db.prepare('SELECT name,created_at FROM passkeys WHERE user_id=?').all(user.id),
     api_tokens: db.prepare('SELECT name,created_at,last_used,expires_at FROM api_tokens WHERE user_id=?').all(user.id),
     notifications: db.prepare('SELECT type,title,body,created_at FROM notifications WHERE user_id=?').all(user.id),

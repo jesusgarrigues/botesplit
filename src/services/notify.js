@@ -1,3 +1,4 @@
+import { deliverAlerts } from './channels.js';
 import * as webpush from 'web-push';
 import { db, getSetting, setSetting } from '../db/index.js';
 import { config } from '../config.js';
@@ -47,6 +48,7 @@ export async function notify(userIds, type, build) {
     const loc = db.prepare('SELECT locale FROM users WHERE id=?').get(uid)?.locale;
     const { title, body = '', url = '/' } = build(translatorFor(loc));
     if (pref.inapp) db.prepare('INSERT INTO notifications(user_id,type,title,body,url) VALUES(?,?,?,?,?)').run(uid, type, title, body, url);
+    if (pref.inapp) deliverAlerts(uid, loc);
     if (pref.push && getSetting('push_enabled', true)) {
       for (const s of db.prepare('SELECT * FROM push_subs WHERE user_id=?').all(uid)) {
         if (!isAllowedPushEndpoint(s.endpoint)) continue;

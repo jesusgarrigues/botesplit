@@ -90,7 +90,7 @@ export default async function groupRoutes(app) {
     const u = requireUser(req); const g = loadGroup(Number(req.params.id)); const me = myMember(g.id, u); const m = memberIn(g.id, Number(req.params.mid));
     if (m.role === 'owner') throw forbidden('The owner cannot leave; delete the group or transfer it');
     if (!isGroupAdmin(me) && m.id !== me.id) throw forbidden();
-    const used = db.prepare(`SELECT (SELECT COUNT(*) FROM shares WHERE member_id=?1)+(SELECT COUNT(*) FROM expenses WHERE paid_by=?1)+(SELECT COUNT(*) FROM pool_moves WHERE member_id=?1)+(SELECT COUNT(*) FROM settlements WHERE from_member=?1 OR to_member=?1) n`).get(m.id).n;
+    const used = db.prepare(`SELECT (SELECT COUNT(*) FROM shares WHERE member_id=?1)+(SELECT COUNT(*) FROM expenses WHERE paid_by=?1)+(SELECT COUNT(*) FROM pool_moves WHERE member_id=?1)+(SELECT COUNT(*) FROM settlements WHERE from_member=?1 OR to_member=?1 OR actual_payer=?1 OR covered_member=?1) n`).get(m.id).n;
     if (used) throw bad('They have activity in the group and cannot be removed without losing history. Leave them with a zero balance.');
     db.prepare('DELETE FROM members WHERE id=?').run(m.id); return { ok: true };
   });

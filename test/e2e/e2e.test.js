@@ -36,7 +36,8 @@ test('sign-up and creating a group (online)', async () => {
   await page.fill('[name=username]', 'ana'); await page.fill('[name=display_name]', 'Ana'); await page.fill('[name=password]', PW); await page.click('#f button');
   await page.waitForSelector('.nav'); await axe('empty group list');
   await page.click('#new'); await page.fill('.modal [name=name]', 'Trip'); await axe('new group dialog'); await page.click('.modal button.block');
-  await page.waitForSelector('#add');
+  await page.waitForSelector('#dep'); // new common funds open at the first contribution
+  await page.click('#add'); assert.equal(await page.inputValue('#ef [name=payer]'), 'pool'); await page.keyboard.press('Escape');
   await page.click('[data-tab=members]'); await page.click('#ghost'); await page.fill('.modal [name=name]', 'Luis'); await page.click('.modal button.block'); await page.waitForSelector('text=Luis');
   await page.click('[data-tab=expenses]'); await page.click('#add'); await axe('new expense dialog');
   await page.fill('#ef [name=amount]', '21.95');
@@ -45,7 +46,11 @@ test('sign-up and creating a group (online)', async () => {
   await page.fill('#ef [name=description]', 'Dinner'); await page.fill('#ef [name=amount]', '60'); await page.click('#ef button.grow'); await page.waitForSelector('#list >> text=Dinner');
   await page.click('#quick-pay'); await page.waitForSelector('#sf'); await page.keyboard.press('Escape');
   await page.fill('#q', 'Dinn');
-  await page.click('[data-tab=balances]'); await axe('balances'); await page.click('[data-tab=fund]'); await axe('fund'); await page.click('[data-tab=summary]'); await axe('summary'); await page.click('[data-tab=members]'); await axe('members'); await page.click('[data-tab=expenses]');
+  await page.click('[data-tab=balances]'); await axe('balances');
+  await page.click('[data-debt]'); await page.fill('#forgive input', '10');
+  assert.match(await page.locator('#forgive [role=status]').innerText(), /20.00/);
+  await axe('partial debt forgiveness'); await page.keyboard.press('Escape');
+   await page.click('[data-tab=fund]'); await axe('fund'); await page.click('[data-tab=summary]'); await axe('summary'); await page.click('[data-tab=members]'); await axe('members'); await page.click('[data-tab=expenses]');
   assert.equal(await page.inputValue('#q'), 'Dinn'); await page.fill('#q', '');
 });
 
@@ -158,7 +163,9 @@ test('communities: create one, a group inside it takes the currency of where I a
   await page.evaluate(() => { location.hash = '#/'; }); await page.waitForSelector('#newc'); await page.click('#newc'); await page.fill('.modal [name=name]', 'Friends'); await page.click('.modal button.block');
   await page.waitForURL(/#\/c\/\d+/); await page.waitForSelector('#ng'); await axe('community');
   await page.click('#ng'); assert.equal(await page.inputValue('.modal [name=currency]'), 'EUR'); // time zone Europe/Madrid → euro
+  await page.check('[name=mode][value=group]');
   await page.fill('.modal [name=name]', 'Weekend'); await page.click('.modal button.block'); await page.waitForURL(/#\/g\/\d+/); await page.waitForSelector('text=Weekend');
+  assert.equal(await page.locator('[data-tab=fund]').count(), 0); await page.waitForSelector('#list');
   await page.evaluate(() => { location.hash = '#/'; }); await page.waitForSelector('a.card >> text=Friends');
   for (const tab of ['balances', 'payments', 'people']) { await page.locator('a.card', { hasText: 'Friends' }).click(); await page.click(`[data-tab=${tab}]`); await axe(`community ${tab}`); await page.goBack(); }
 });

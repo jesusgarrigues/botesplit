@@ -1,16 +1,18 @@
+import { phoneField, channelPanel, bindChannels } from './channels.js';
 import { $, $$, esc, state, api, toast, modal, confirmBox, guard, applyTheme, passkeysSupported, registerPasskey, enablePush, disablePush, pushActive, install, isStandalone, isIOS, avatar } from './ui.js';
 import { counts, wipeLocal } from './store.js';
 import { t, setLocale, getLocale, LOCALES, fmtDateTime } from './i18n.js';
 
 export async function profileView({ shell, loading, route }) {
   loading();
-  const [prefs, pks, tokens, sessions, apps] = await Promise.all([api('GET', '/api/me/notifications'), passkeysSupported() ? api('GET', '/api/passkeys') : [], api('GET', '/api/tokens'), api('GET', '/api/me/sessions'), api('GET', '/api/apps')]);
+  const [prefs, pks, tokens, sessions, apps, channels] = await Promise.all([api('GET', '/api/me/notifications'), passkeysSupported() ? api('GET', '/api/passkeys') : [], api('GET', '/api/tokens'), api('GET', '/api/me/sessions'), api('GET', '/api/apps'), api('GET', '/api/me/channels')]);
   const u = state.user; const push = await pushActive();
   const mcpUrl = `${location.origin}/mcp`;
   shell(t('Your profile'), `
     <div class="card"><div class="row">${avatar(u.display_name, u.color)}<div class="grow"><b>${esc(u.display_name)}</b><div class="muted small">@${esc(u.username)}${u.role === 'admin' ? ` · <span class="chip">${esc(t('administrator'))}</span>` : ''}</div></div></div>
       <form id="pf"><label>${esc(t('Display name'))}</label><input name="display_name" value="${esc(u.display_name)}" required maxlength="60">
       <label>${esc(t('Email'))}</label><input name="email" type="email" value="${esc(u.email || '')}" autocomplete="email">
+      ${phoneField(u.phone)}
       <label>${esc(t('Language'))}</label><select name="locale_pref"><option value="auto">${esc(t('Automatic (device language)'))}</option>${LOCALES.map((l) => `<option value="${l.code}">${esc(l.name)}</option>`).join('')}</select>
       <div class="row"><div class="grow"><label>${esc(t('Default currency'))}</label><input name="currency" value="${esc(u.currency)}" maxlength="3" style="text-transform:uppercase"></div>
       <div class="grow"><label>${esc(t('Theme'))}</label><select name="theme"><option value="auto">${esc(t('Automatic'))}</option><option value="light">${esc(t('Light'))}</option><option value="dark">${esc(t('Dark'))}</option></select></div>
@@ -21,6 +23,7 @@ export async function profileView({ shell, loading, route }) {
       <p class="muted small">${esc(t('Some alerts only appear here if the administrator enables them.'))}</p>
       <button class="${push ? 'ghost' : ''} block" id="push">${esc(push ? `🔕 ${t('Turn off push alerts on this device')}` : `🔔 ${t('Turn on push alerts on this device')}`)}</button></div>
 
+    ${channelPanel(channels)}
     <div class="card"><h3>${esc(t('Quick access (fingerprint / face)'))}</h3>
       ${passkeysSupported() ? `${pks.map((k) => `<div class="row sb" style="padding:6px 0"><span>🔐 ${esc(k.name)}<div class="muted small">${esc(k.created_at)}</div></span><button class="ghost sm" data-delpk="${esc(k.id)}">${esc(t('Remove'))}</button></div>`).join('') || `<p class="muted">${esc(t('You have not turned any on yet.'))}</p>`}
       <button class="block" id="addpk">➕ ${esc(t('Turn on for this device'))}</button>` : `<p class="muted">${esc(t('This browser does not support passkeys.'))}</p>`}</div>
@@ -30,14 +33,16 @@ export async function profileView({ shell, loading, route }) {
 
     <div class="card"><h3>${esc(t('Assistant apps (ChatGPT, Claude, Grok…)'))}</h3>
       <p class="muted small">${esc(t('Add BoteSplit as a connector (MCP) in your assistant app with this address. It will ask you to sign in here and allow it. No API key and no password are shared. By default every change it proposes waits for your confirmation.'))}</p><pre>${esc(mcpUrl)}</pre>
+      <div class="row"><button id="copy-mcp" class="ghost block">${esc(t('Copy address'))}</button></div>
+      <details class="guide"><summary>ChatGPT</summary><p>${esc(t('On the web, open Settings → Apps. Enable developer mode in advanced settings if available. Create an app, paste the address and choose OAuth.'))}</p><a class="btn" href="https://chatgpt.com/#settings/Connectors" target="_blank" rel="noopener noreferrer">${esc(t('Open ChatGPT'))}</a></details>
+      <details class="guide"><summary>Claude</summary><p>${esc(t('Open Settings → Connectors → Add custom connector. Paste the address and choose Connect.'))}</p><a class="btn" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener noreferrer">${esc(t('Open Claude'))}</a></details>
+      <p class="muted small">${esc(t('Availability depends on your plan and workspace. Approve access in BoteSplit.'))}</p>
       ${apps.length ? apps.map((a) => `<div class="row sb" style="padding:6px 0"><span>🤖 ${esc(a.name)}<div class="muted small">${esc(t('connected {date}', { date: fmtDateTime(a.created_at) }))}</div></span>
-        <span class="row"><label class="inline small"><input type="checkbox" data-auto="${a.id}" ${a.auto_apply ? 'checked' : ''}> ${esc(t('Apply its changes without asking'))}</label><button class="ghost sm" data-app-del="${a.id}">${esc(t('Disconnect'))}</button></span></div>`).join('') : `<p class="muted">${esc(t('No apps connected yet.'))}</p>`}</div>
+        <span class="row"><label class="inline small"><input type="checkbox" data-auto="${a.id}" ${a.auto_apply ? 'checked' : ''}> ${esc(t('Apply its changes without asking'))}</label><button class="ghost sm" data-app-del="${a.id}">${esc(t('Disconnect'))}</button></span></div>`).join('') : `<p class="muted">${esc(t('No apps connected yet.'))}</p>`}
 
-    <div class="card"><h3>${esc(t('MCP connection (AI assistant)'))}</h3>
-      <p class="muted small">${esc(t('Connect an assistant (Claude, ChatGPT…) to YOUR groups. Even if you are an administrator, over MCP you only see the groups you take part in. By default it is read-only; with the “drafts” scope it can also propose expenses from a receipt, but nothing is added until you confirm it in the app.'))}</p>
-      <p class="small">${esc(t('MCP server URL:'))}</p><pre>${esc(mcpUrl)}</pre>
+      <details class="guide"><summary>${esc(t('Advanced · Personal tokens'))}</summary>
       ${tokens.map((k) => `<div class="row sb" style="padding:6px 0"><span>🔑 ${esc(k.name)} <span class="chip gray">${esc(k.scope === 'read_drafts' ? t('read + drafts') : t('read only'))}</span><div class="muted small">${esc(t('created {date}', { date: k.created_at }))} · ${esc(k.last_used ? t('used {date}', { date: k.last_used }) : t('never used'))}${k.expires_at ? ` · ${esc(t('expires {date}', { date: new Date(k.expires_at).toLocaleDateString() }))}` : ''}</div></span><button class="ghost sm" data-deltk="${k.id}">${esc(t('Revoke'))}</button></div>`).join('')}
-      <button class="block ghost" id="newtk">➕ ${esc(t('Create access token'))}</button></div>
+      <button class="block ghost" id="newtk">➕ ${esc(t('Create access token'))}</button></details></div>
 
     <div class="card"><h3>${esc(t('Active sessions'))}</h3>${sessions.map((s) => `<div class="row sb" style="padding:6px 0"><span>${esc(s.current ? `📍 ${t('This session')}` : `💻 ${t('Another session')}`)}<div class="muted small">${esc(s.ua.slice(0, 60))} · ${esc(t('last seen {date}', { date: fmtDateTime(s.last_seen_at) }))}</div></span>${s.current ? '' : `<button class="ghost sm" data-delses="${s.id}">${esc(t('Sign out'))}</button>`}</div>`).join('')}</div>
 
@@ -47,6 +52,8 @@ export async function profileView({ shell, loading, route }) {
     ${isStandalone() ? '' : `<div class="card"><h3>${esc(t('Install as an app'))}</h3>${install.prompt ? `<button class="block" id="inst">📲 ${esc(t('Install BoteSplit'))}</button>` : isIOS() ? `<p>${esc(t('On iPhone/iPad: tap Share, then “Add to Home Screen”. That lets you receive push alerts and use Face ID / Touch ID.'))}</p>` : `<p class="muted">${esc(t('On Android/Chrome: menu ⋮ → Install app.'))}</p>`}</div>`}
     <button class="ghost block" id="logout">${esc(t('Sign out'))}</button>`);
 
+  bindChannels(channels, route);
+  $('#copy-mcp').onclick = guard(async () => { await navigator.clipboard.writeText(mcpUrl); toast(t('Copied')); });
   $('[name=theme]').value = u.theme; $('[name=locale_pref]').value = u.locale_pref || 'auto';
   $('#pf').onsubmit = guard(async (e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); f.currency = f.currency.toUpperCase();
     await setLocale(f.locale_pref); f.locale = getLocale();

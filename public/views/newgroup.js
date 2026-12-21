@@ -14,13 +14,18 @@ const hint = (s) => (s.country ? t('Currency suggested from where you are now ({
 /** communities: [{id,name}] the user belongs to (for the selector); fixed: a community id when opened from a community. */
 export function newGroupModal({ communities = [], fixed = null, onDone }) {
   const s = suggestedCurrency();
-  modal(t('New group'), `<form><label>${esc(t('Name'))}</label><input name="name" required maxlength="80" placeholder="${esc(t('Lisbon trip, Flat, Christmas dinner…'))}">
+  modal(t('Group or fund'), `<form>
+    <fieldset class="choices"><legend class="sr-only">${esc(t('Group or fund'))}</legend>
+      <label><input type="radio" name="mode" value="group"><span><b>${esc(t('Split expenses'))}</b><small>${esc(t('Each person pays as they go. Settle the difference later.'))}</small></span></label>
+      <label><input type="radio" name="mode" value="fund" checked><span><b>${esc(t('Common fund'))}</b><small>${esc(t('Contribute money first. Pay from the fund or out of pocket.'))}</small></span></label>
+    </fieldset><label>${esc(t('Name'))}</label><input name="name" required maxlength="80" placeholder="${esc(t('Lisbon trip, Flat, Christmas dinner…'))}">
     <label>${esc(t('Description (optional)'))}</label><input name="description" maxlength="300">
     <label>${esc(t('Currency'))}</label><input name="currency" value="${esc(s.currency)}" maxlength="3" style="text-transform:uppercase" aria-describedby="chint"><p id="chint" class="muted small">${esc(hint(s))}</p>
     ${!fixed && communities.length ? `<label>${esc(t('Community (optional)'))}</label><select name="community"><option value="">${esc(t('None'))}</option>${communities.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>` : ''}
-    <label class="inline"><input type="checkbox" name="pool" checked> ${esc(t('Use a common fund (everyone chips in beforehand)'))}</label><p></p><button class="block">${esc(t('Create group'))}</button></form>`, (b, close) => {
+    <p></p><button class="block">${esc(t('Create fund'))}</button></form>`, (b, close) => {
+    $('form', b).onchange = (e) => { if (e.target.name !== 'mode') return; $('button.block', b).textContent = e.currentTarget.mode.value === 'fund' ? t('Create fund') : t('Create group'); };
     $('form', b).onsubmit = guard(async (e) => { e.preventDefault(); const f = new FormData(e.target); const community_id = fixed || Number(f.get('community')) || undefined;
-      const r = await api('POST', '/api/groups', { name: f.get('name'), description: f.get('description'), currency: String(f.get('currency')).toUpperCase(), pool_enabled: f.has('pool'), community_id }); close(); onDone(r.id); });
+      const r = await api('POST', '/api/groups', { name: f.get('name'), description: f.get('description'), currency: String(f.get('currency')).toUpperCase(), pool_enabled: f.get('mode') === 'fund', community_id }); close(); onDone(r.id, f.get('mode')); });
   });
 }
 

@@ -45,14 +45,14 @@ export default async function oidcRoutes(app) {
         let info = claims;
         if (!claims.email && tokens.access_token) info = { ...claims, ...(await client.fetchUserInfo(cfg, tokens.access_token, sub).catch(() => ({}))) };
         const verified = info.email && info.email_verified === true ? String(info.email).toLowerCase() : null; // only verified emails are trusted
-        if (p.link_by_email && verified) user = db.prepare('SELECT * FROM users WHERE lower(email)=?').get(verified);
+        if (p.link_by_email && verified) user = db.prepare('SELECT * FROM users WHERE lower(email)=? AND email_verified=1').get(verified);
         if (!user) {
           const first = userCount() === 0;
           if (!p.auto_register || (!first && !registrationOpen())) return fail('There is no linked account and automatic registration is not allowed');
           let base = String(info.preferred_username || (verified ? verified.split('@')[0] : '') || `user${sub.slice(0, 6)}`).replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 28) || 'usuario';
           if (base.length < 3) base += '___';
           let name = base; let n = 1; while (db.prepare('SELECT 1 FROM users WHERE username=?').get(name)) name = `${base}${++n}`;
-          user = await insertUser({ username: name, password: null, display_name: String(info.name || name).slice(0, 60), email: verified });
+          user = await insertUser({ username: name, password: null, display_name: String(info.name || name).slice(0, 60), email: verified, email_verified: !!verified });
         }
         db.prepare('INSERT OR IGNORE INTO identities(provider_id,subject,user_id) VALUES(?,?,?)').run(p.id, sub, user.id);
       }

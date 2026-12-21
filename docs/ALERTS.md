@@ -1,0 +1,19 @@
+# Contact verification and external alerts
+
+In Profile, save an email address or an international phone number (for example `+34612345678`). Under More ways to receive alerts, verify each destination and turn on the channels you want. Registration also offers verification when an email address and a mail provider are available. Contact details remain optional so existing accounts and private installations without mail delivery still work.
+
+Each enabled external channel mirrors the events selected in the In the app column. The external message contains the app name and a link to the authenticated alerts screen. Names, groups and amounts stay in BoteSplit. Push works independently. Delivery is best effort. Provider failures do not roll back financial entries.
+
+## Docker Compose
+
+Keep credentials in the server's private `.env` file. The bundled Compose file passes these variables to the application. For an existing installation, also update its environment mapping, preserve the current volume and back up the database before upgrading. Recreate the service after changes. Never put secrets in frontend files.
+
+| Channel | Environment | Setup |
+| --- | --- | --- |
+| Email | `RESEND_API_KEY`, `MAIL_FROM` | Use a verified sending domain in Resend. |
+| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_NAME` | Create a bot with BotFather. Use its username without @. Each user starts a private chat, supplies their numeric Telegram ID and enters the code received there. Group chat IDs are rejected. |
+| SMS | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | Use a permitted SMS sender. Configure destination countries, provider spend controls and local consent requirements before enabling. Carrier fees and delivery restrictions vary. |
+
+Without credentials the corresponding channel is shown as unavailable. Codes expire in ten minutes, work once and allow five attempts. Changing a contact clears its verification and disables delivery to the old address. Disconnect Telegram to replace a chat. Existing local emails require verification before automatic linking by email to an OIDC identity. An existing linked identity can still sign in.
+
+To validate delivery, use your own test account, request and confirm a code, opt in, and trigger an enabled event from a second test account. Check that opting out stops messages. Automated tests use simulated providers.

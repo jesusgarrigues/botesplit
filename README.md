@@ -22,9 +22,10 @@
 - 📴 **Offline for real** — add, edit and delete expenses, fund movements, payments and receipts without a connection; everything syncs by itself, without duplicates and with guided conflict resolution. → [docs/OFFLINE.md](docs/OFFLINE.md)
 - 🔐 **Sign-in** — username and password with registration, **federated sign-in** (any OpenID Connect provider, several at once) and **fingerprint / Face ID** through passkeys (WebAuthn).
 - 📲 **PWA** — installs on iPhone and Android, with push alerts.
-- 👤 **Profile and alerts** — personalisable; some alerts only exist if the **administrator** enables them.
+- 👤 **Profile and alerts** — choose in-app and push preferences by event. Verified email, Telegram and SMS destinations can receive private reminders. See [provider setup](docs/ALERTS.md).
 - 🛠️ **Administration** — the administrator sees **all** groups (read-only, plus deletion), manages users, settings, payment methods, federated providers, AI receipt reading and an **audit log**. In user mode they only see their own groups.
 - 🏘️ **Communities** — gather groups of the same people; each group has its own currency (default: where you are now); per-currency settle-up with optional exchange rates — see [docs/COMMUNITIES.md](docs/COMMUNITIES.md)
+- **Individual debts** — record an advance or a gift for another member. Creditors can forgive all or part of a suggested transfer without recording cash.
 - 👫 **Pay for several people** — households settle as one payer, and a payment can combine several methods (3 cash + 10 Bizum…)
 - 🤖 **AI assistants (MCP + OAuth)** — connect ChatGPT, Claude, Grok… as a connector; it reads and *proposes* changes you confirm (or auto-apply, opt-in). It never reaches the administration area.
 - 🔒 **Privacy (GDPR)** — download your data and delete your account from the profile.

@@ -4,7 +4,7 @@ import { N_ } from '../lib/i18n.js';
 import { parse, z, text, isoDate } from '../lib/validate.js';
 import { CATEGORIES, SPLIT_TYPES, computeShares, FinanceError } from '../../shared/finance.js';
 import { isKnownMethod } from '../../shared/payment-methods.js';
-import { loadGroup, myMember, isGroupAdmin, memberIn } from './groups.js';
+import { loadGroup, myMember, isGroupAdmin, memberIn, groupBalances } from './groups.js';
 import { notify, groupUsers } from './notify.js';
 
 /** Version conflict (concurrent edit): the client decides what to do. */
@@ -23,7 +23,7 @@ export const expenseSchema = z.object({
 export const poolSchema = z.object({ member_id: id, kind: z.enum(['deposit', 'withdraw']), amount: money, date: isoDate, note: text(200).default('') });
 const part = z.object({ method: text(40, { min: 1 }), amount: money });
 /** `parts` splits one payment across methods (3 cash + 10 Bizum + 3 transfer); `method` alone is the single-method shorthand. */
-export const settlementSchema = z.object({ from_member: id, to_member: id, amount: money, date: isoDate, method: text(40, { min: 1 }).optional(), parts: z.array(part).min(1).max(8).optional(), note: text(200).default('') });
+export const settlementSchema = z.object({ kind: z.enum(['payment', 'advance', 'gift', 'forgive']).default('payment'), covered_member: id.optional(), from_member: id, to_member: id, amount: money, date: isoDate, method: text(40, { min: 1 }).optional(), parts: z.array(part).min(1).max(8).optional(), note: text(200).default('') });
 /** Normalises and validates the payment parts of a (group or community) settlement. */
 export function paymentParts(x) {
   const parts = x.parts ?? [{ method: x.method ?? 'cash', amount: x.amount }];
@@ -111,20 +111,38 @@ export function deletePoolMove(user, pid) {
 }
 
 export function createSettlement(user, groupId, input) {
-  const g = loadGroup(groupId); myMember(g.id, user); assertWritable(g);
+  const g = loadGroup(groupId); const me = myMember(g.id, user); assertWritable(g);
   const x = parse(settlementSchema, input); const f = memberIn(g.id, x.from_member); const t = memberIn(g.id, x.to_member);
   if (f.id === t.id) throw bad('Source and destination are the same');
-  const parts = paymentParts(x);
+  const forgiveness = x.kind === 'forgive';
+  const covering = x.kind === 'gift' || x.kind === 'advance';
+  const debtor = covering ? memberIn(g.id, x.covered_member ?? 0) : f;
+  if (forgiveness && t.id !== me.id) throw forbidden();
+  if (covering && (me.id === debtor.id || me.id === t.id || f.id !== (x.kind === 'gift' ? debtor.id : me.id))) throw forbidden();
+  if (covering || forgiveness) {
+    // Recompute on the server, including when a queued request is replayed.
+    const debt = groupBalances(g.id).suggestions.find((s) => s.from === debtor.id && s.to === t.id);
+    if (!debt || x.amount > debt.amount) throw bad('The outstanding balance has changed. Check the amount.');
+  }
+  const parts = forgiveness ? [] : paymentParts(x);
+  const method = forgiveness ? 'forgive' : parts.length > 1 ? 'multiple' : parts[0].method;
   const id_ = tx(() => {
-    const sid = Number(db.prepare('INSERT INTO settlements(group_id,from_member,to_member,amount,date,method,note,created_by) VALUES(?,?,?,?,?,?,?,?)').run(g.id, f.id, t.id, x.amount, x.date, parts.length > 1 ? 'multiple' : parts[0].method, x.note, user.id).lastInsertRowid);
+    const sid = Number(db.prepare(`INSERT INTO settlements(group_id,from_member,to_member,amount,date,method,note,created_by,kind,covered_member,actual_payer)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?)`).run(g.id, f.id, t.id, x.amount, x.date, method, x.note, user.id, x.kind, covering ? debtor.id : null, covering ? me.id : null).lastInsertRowid);
     for (const p of parts) db.prepare('INSERT INTO settlement_parts(settlement_id,method,amount) VALUES(?,?,?)').run(sid, p.method, p.amount);
     return sid;
   });
-  notify(groupUsers(g.id, user.id), 'settlement', (tr) => ({ title: g.name, body: tr.t('{from} paid {amount} to {to}', { from: f.name, amount: fm(x.amount, g.currency, tr.locale), to: t.name }), url: `/#/g/${g.id}` }));
+  notify(groupUsers(g.id, user.id), 'settlement', (tr) => {
+    const names = { from: covering ? me.name : f.name, to: t.name, debtor: debtor.name, amount: fm(x.amount, g.currency, tr.locale) };
+    const body = forgiveness ? tr.t('{to} forgave {amount} owed by {debtor}', names)
+      : covering ? tr.t('{from} paid {amount} to {to} for {debtor}', names) : tr.t('{from} paid {amount} to {to}', names);
+    return { title: g.name, body, url: `/#/g/${g.id}` };
+  });
   return { id: id_ };
 }
 export function deleteSettlement(user, sid) {
   const s = db.prepare('SELECT * FROM settlements WHERE id=?').get(sid); if (!s) return { id: sid, gone: true };
   const g = loadGroup(s.group_id); const me = myMember(g.id, user); assertWritable(g); canEdit(me, s.created_by, user);
+  if (s.kind !== 'payment' && s.created_by !== user.id) throw forbidden();
   db.prepare('DELETE FROM settlements WHERE id=?').run(s.id); return { id: s.id };
 }
