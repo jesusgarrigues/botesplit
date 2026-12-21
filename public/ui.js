@@ -47,7 +47,7 @@ export function modal(title, html, mount) {
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="${tid}"><h2><span id="${tid}">${esc(title)}</span><button class="icon" data-close aria-label="${esc(t('Close'))}">✕</button></h2><div class="mbody">${html}</div></div>`;
   const dlg = $('.modal', bg);
-  const close = () => { bg.remove(); document.removeEventListener('keydown', onKey, true); if (!$('.modal-bg')) document.body.style.overflow = ''; opener?.focus?.(); };
+  const close = () => { bg.dispatchEvent(new Event('dismiss')); bg.remove(); document.removeEventListener('keydown', onKey, true); if (!$('.modal-bg')) document.body.style.overflow = ''; opener?.focus?.(); };
   function onKey(e) { // Esc closes; Tab is trapped inside the dialog
     if (!bg.isConnected || [...document.querySelectorAll('.modal-bg')].pop() !== bg) return;
     if (e.key === 'Escape') { e.stopPropagation(); close(); return; }

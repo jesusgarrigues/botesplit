@@ -133,8 +133,13 @@ test('receipt: photo attached, read ON THE DEVICE (local OCR), and saved with th
     ['SUPER MARKET LTD', 'Date: 25/12/2026', 'Milk        1.20', 'Bread       0.85', 'TOTAL       23.45'].forEach((l, i) => g.fillText(l, 40, 90 + i * 100)); return c.toDataURL('image/png').split(',')[1]; });
   await page.setInputFiles('#rfile', { name: 'receipt.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') });
   await page.waitForSelector('#rlocal'); await axe('expense with receipt');
-  await page.click('#rlocal'); await page.waitForFunction(() => /Done|could not find/i.test(document.querySelector('#rstat')?.textContent || ''), null, { timeout: 90000 });
+  await page.waitForFunction(() => /Done|could not find/i.test(document.querySelector('#rstat')?.textContent || ''), null, { timeout: 90000 });
   assert.match(await page.locator('#rstat').innerText(), /Done/); assert.equal(await page.inputValue('#ef [name=amount]'), '23.45'); assert.match(await page.inputValue('#ef [name=date]'), /2026-12-25/); assert.match(await page.inputValue('#ef [name=description]'), /SUPER MARKET/i);
+  await page.click("#rpersonal"); await page.fill("#answer", "{\"amount_cents\":-1}"); await page.click("#review");
+  assert.equal(await page.isVisible("#useReading"), false);
+  await page.fill("#answer", JSON.stringify({ merchant: "SUPER MARKET", amount_cents: 2345 })); await page.click("#review");
+  await page.click("#useReading"); assert.equal(await page.inputValue("#ef [name=amount]"), "23.45");
+
   await page.click('#ef button.grow'); await page.waitForSelector('#list >> text=SUPER MARKET');
   const d = await apiAs('ana', (r) => r.get('/api/groups/1/data').then((x) => x.json())); const e = d.expenses.find((x) => /SUPER/i.test(x.description)); assert.ok(e.receipt_id);
   assert.equal((await apiAs('ana', (r) => r.get(`/api/receipts/${e.receipt_id}`))).status(), 200);

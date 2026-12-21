@@ -1,12 +1,12 @@
 # Reading receipts (tickets)
 
-A photo of a receipt can be attached to an expense, and its details (merchant, date, total) can be read automatically in **three ways**, from most to least private. A person always reviews the result before saving.
+A photo of a receipt can be attached to an expense, and its details (merchant, date, total) can be read in **three ways**, from most to least private. A person always reviews the result before saving.
 
 | | Where the image goes | Needs | Accuracy |
 |---|---|---|---|
 | **1. On the device** ("Read it here") | Nowhere. OCR runs in the browser | Nothing — it is self-hosted, no CDN | Good on clear printed receipts; can miss details on crumpled or faint ones |
-| **2. AI assistant over MCP** | Wherever *your* assistant (Claude, ChatGPT…) already processes the image you gave it | An MCP token with the `read_drafts` scope | Best: the assistant's own vision |
-| **3. AI provider** ("Read with AI") | To the provider the **administrator** configures, only when a user taps the button | Administrator enables it (off by default) | Best |
+| **2. My AI** | Your chosen chat app | Share manually or use a compatible OAuth connector | Depends on the assistant |
+| **3. AI provider** ("Server AI") | To the provider the **administrator** configures, only when a user taps the button | Administrator enables it (off by default) | Best |
 
 ## 1. On-device reader
 
@@ -16,7 +16,14 @@ The text is parsed by [`shared/receipt-parse.js`](../shared/receipt-parse.js): t
 
 Photos are downscaled and re-encoded as JPEG in the browser (max 1600 px), which also removes EXIF/GPS metadata.
 
-## 2. MCP drafts
+## 2. My AI
+
+When online, adding a photo to a blank new expense starts local OCR. Offline, use **Read it here**. Personal AI is always optional. Consumer subscriptions work inside the user's own chat app, subject to its features and limits. They do not provide background API calls.
+
+- **With a connector** choose an app linked in Profile and allow access. This uploads the image to group storage under the usual receipt retention policy. Copy the request into the chat, then select **Get result** in BoteSplit. The client must support MCP image responses and tool calls. The code allows one image read and one submission for the selected OAuth grant. Closing the dialog requests cancellation. Pending reviews expire after ten minutes or on server restart. They live in one server process. Revocation cannot recall copies already sent to a provider.
+- **With any image-capable chat** copy the instructions, share or download and attach the photo, then paste the JSON reply. Check the merchant, date, total and currency before applying. Neither review path saves an expense.
+
+### Separate MCP drafts
 
 With a token created in **Profile → MCP connection → Read + propose expense drafts**, an assistant can read a receipt photo you share with it and call `create_expense_draft` (after `get_group_members`) with the merchant, amount, date, category, payer and participants, optionally attaching the image. The draft appears in the group under **"Drafts to review"**; **nothing is charged until you confirm it**. Drafts are private to the token owner, capped at 50, and creating one needs the explicit scope — a read-only token cannot.
 

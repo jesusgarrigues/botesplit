@@ -222,3 +222,4 @@ label{font-weight:550;margin-block:14px 6px}
 .channel [data-channel]:checked {background:var(--pri)}
 .channel [data-channel]:checked::before {margin-inline-start:auto}
 @media(forced-colors:active){.channel [data-channel]{appearance:auto}}
+button[hidden]{display:none}

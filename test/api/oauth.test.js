@@ -105,3 +105,28 @@ test('an OAuth token of one person cannot reach another person’s groups; legac
   assert.equal((await mcp(legacy, 'list_groups')).out.length, 1);
   void me;
 });
+
+test('personal receipt review requires the selected grant and accepts one validated reading', async () => {
+  const grant = await connect();
+  const token = (await exchange(grant.code, grant.verifier)).body.access_token;
+  const apps = (await ana.get('/api/apps')).body;
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+  const { id } = (await ana('POST', '/api/groups/' + gid + '/receipts', PNG, { 'content-type': 'image/png' })).body;
+  const req = { grant: apps[0].id, id };
+  const path = '/api/receipt-review';
+  assert.equal((await bot.post(path, req)).status, 404);
+  const { code } = (await ana.post(path, req)).body;
+  assert.ok(code);
+  assert.equal((await bot.post(path + '/check', { code })).status, 404);
+  const read = () => anon.post('/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'read_shared_receipt', arguments: { code } } }, { authorization: 'Bearer ' + token });
+  const send = amount_cents => mcp(token, 'return_receipt_reading', { code, amount_cents, merchant: 'Market' });
+  assert.ok((await send(100)).isError);
+  assert.equal((await read()).body.result.content[0].data, PNG.toString('base64'));
+  assert.ok((await send(-10)).isError);
+  assert.ok((await send(245)).out.submitted_for_review);
+  assert.ok((await send(246)).isError);
+  assert.ok((await read()).body.result.isError);
+  assert.equal((await ana.post(path + '/check', { code })).body.result.amount, 245);
+  await ana.post(path + '/check', { code, cancel: true });
+  assert.equal((await ana.post(path + '/check', { code })).status, 404);
+});

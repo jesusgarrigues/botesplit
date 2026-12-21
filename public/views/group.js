@@ -1,3 +1,4 @@
+import { personalReading } from '../receipt-assistant.js';
 import { computeShares, FinanceError } from '/shared/finance.js';
 import { icon, $, $$, esc, state, api, money, signed, parseMoney, fromCents, today, avatar, toast, modal, confirmBox, guard, CAT_ICON, CAT_NAME } from '../ui.js';
 import { cached, mutate, pendingOps, overlay, discardOp, retryOp, net } from '../store.js';
@@ -273,21 +274,47 @@ export function expenseModal(v, meId, e, reload, draft = null, useFund = false) 
     const drawReceipt = () => {
       const online = net.online; const aiOn = state.config?.ai_receipts && online;
       $('#rbody', b).innerHTML = receipt.url ? `<div class="row" style="margin-top:8px"><img src="${esc(receipt.url)}" alt="${esc(t('Receipt image'))}" style="max-width:96px;max-height:96px;border-radius:8px"><div class="grow"><div class="row" style="flex-wrap:wrap;gap:6px">
-          <button type="button" class="sm" id="rlocal">🔍 ${esc(t('Read it here'))}</button>${aiOn ? `<button type="button" class="sm ghost" id="rai">✨ ${esc(t('Read with AI'))}</button>` : ''}<button type="button" class="sm ghost" id="rrm">${esc(t('Remove'))}</button></div>
+          <button type="button" class="sm" id="rlocal">🔍 ${esc(t('Read it here'))}</button><button type="button" class="sm ghost" id="rpersonal">${esc(t('My AI'))}</button>${aiOn ? `<button type="button" class="sm ghost" id="rai">✨ ${esc(t('Server AI'))}</button>` : ''}<button type="button" class="sm ghost" id="rrm">${esc(t('Remove'))}</button></div>
           <div id="rstat" class="muted small" role="status" aria-live="polite" style="margin-top:4px">${esc(t('“Read it here” works on this device: the image is not sent anywhere.'))}</div></div></div>`
         : `<div style="margin-top:8px"><button type="button" class="sm ghost" id="radd">📷 ${esc(t('Add or take a photo'))}</button></div>`;
       $('#radd', b)?.addEventListener('click', () => $('#rfile', b).click());
       $('#rrm', b)?.addEventListener('click', () => { receipt = { blob: null, id: null, url: null }; drawReceipt(); });
-      $('#rlocal', b)?.addEventListener('click', guard(async () => {
-        const blob = receipt.blob || await (await fetch(receipt.url)).blob(); const st = $('#rstat', b); st.textContent = t('Reading…');
-        const r = await readLocally(blob, (p) => { st.textContent = t('Reading… {percent}%', { percent: Math.round(p * 100) }); }); fillFrom({ description: r.merchant, date: r.date, amount: r.amount }); st.textContent = r.amount || r.merchant || r.date ? t('Done. Check the details before saving.') : t('I could not find the details. Please fill them in.'); }));
+      const local = $('#rlocal', b);
+      if (local) local.onclick = async () => {
+        const current = receipt;
+        const st = $('#rstat', b);
+        const initialAmount = f.amount.value, initialDate = f.date.value;
+        local.disabled = true;
+        st.textContent = t('Reading…');
+        try {
+          const blob = current.blob || await (await fetch(current.url)).blob();
+          const r = await readLocally(blob, p => { st.textContent = t('Reading… {percent}%', { percent: Math.round(p * 100) }); });
+          if (current !== receipt || !st.isConnected || current.assisted) return;
+          fillFrom({ description: r.merchant, date: initialDate === f.date.value && r.date, amount: initialAmount === f.amount.value && r.amount });
+          st.textContent = r.amount || r.merchant || r.date ? t('Done. Check the details before saving.') : t('I could not find the details. Please fill them in.');
+        } catch { st.textContent = t('I could not find the details. Please fill them in.'); }
+        finally { local.disabled = false; current.assisted = false; }
+      };
+      $('#rpersonal', b)?.addEventListener('click', () => {
+        const current = receipt;
+        personalReading(g, current, online, (result) => {
+          if (current !== receipt) return;
+          current.assisted = local.disabled;
+          $('#rstat', b).textContent = t('Done. Check the details before saving.');
+          if (result.description) f.description.value = result.description;
+          fillFrom(result);
+        });
+      });
       $('#rai', b)?.addEventListener('click', guard(async () => {
         const st = $('#rstat', b); st.textContent = t('Reading with AI…');
-        if (!receipt.id) receipt.id = await uploadReceipt(g.id, receipt.blob); // the image goes to the AI provider the administrator configured
-        const r = await readWithAi(receipt.id); fillFrom({ description: r.merchant, date: r.date, amount: r.amount, category: r.category }); st.textContent = t('Done. Check the details before saving.'); }));
+        const current = receipt;
+        if (!current.id) current.id = await uploadReceipt(g.id, current.blob); // the image goes to the AI provider the administrator configured
+        const r = await readWithAi(current.id); if (current !== receipt) return; current.assisted = local.disabled; fillFrom({ description: r.merchant, date: r.date, amount: r.amount, category: r.category }); st.textContent = t('Done. Check the details before saving.'); }));
     };
     const fillFrom = ({ description, date, amount, category }) => { if (description && !f.description.value.trim()) f.description.value = description; if (date) f.date.value = date; if (amount) f.amount.value = fromCents(amount); if (category) f.category.value = category; sync(); };
-    $('#rfile', b).onchange = guard(async (ev) => { const file = ev.target.files[0]; if (!file) return; const blob = await prepareImage(file); receipt = { blob, id: null, url: URL.createObjectURL(blob) }; drawReceipt(); });
+    $('#rfile', b).onchange = guard(async (ev) => { const file = ev.target.files[0]; if (!file) return; const blob = await prepareImage(file); receipt = { blob, id: null, url: URL.createObjectURL(blob) }; drawReceipt();
+      if (net.online && !src && !f.amount.value && !f.description.value && f.date.value === today()) $('#rlocal', b).click();
+    });
     drawReceipt();
     const readParts = (st) => $$('[data-p]', b).filter((c) => c.checked).map((c) => { const raw = String($(`[data-v="${c.dataset.p}"]`, b).value).replace(',', '.').trim();
           return { member_id: Number(c.dataset.p), value: st === 'exact' ? Math.round(parseFloat(raw || '0') * 100) : st === 'equal' ? 1 : (parseFloat(raw) || (st === 'shares' ? 1 : 0)) }; });

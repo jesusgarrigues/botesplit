@@ -1,3 +1,4 @@
+import { startReview, checkReview } from '../services/receipt-review.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { db } from '../db/index.js';
@@ -11,6 +12,12 @@ import { extractReceipt, aiConfig } from '../services/ai.js';
 import { myMember } from '../services/groups.js';
 
 export default async function receiptRoutes(app) {
+  app.post("/api/receipt-review", { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } }, async (req) => {
+    const user = requireUser(req);
+    const { id, grant } = parse(z.object({ id: z.number().int().positive(), grant: z.number().int().positive() }), req.body);
+    return startReview(user, id, grant);
+  });
+  app.post("/api/receipt-review/check", async (req) => checkReview(requireUser(req), req.body?.code, req.body?.cancel === true));
   // Raw image bodies (JPEG/PNG/WebP). The real type is verified from the bytes in saveReceipt().
   app.addContentTypeParser(['image/jpeg', 'image/png', 'image/webp'], { parseAs: 'buffer', bodyLimit: config.receiptMaxBytes }, (req, body, done) => done(null, body));
 
