@@ -21,7 +21,7 @@ test('verification is single-use, destination-bound and independent of alert con
   Object.assign(process.env, { RESEND_API_KEY: 'test', MAIL_FROM: 'test@example.org', TELEGRAM_BOT_TOKEN: 'test', TWILIO_ACCOUNT_SID: 'test', TWILIO_AUTH_TOKEN: 'test', TWILIO_FROM: '+15555550101' });
   const messages = [];
   ctx.mock.method(globalThis, 'fetch', async (url, opts) => {
-    messages.push(url.includes('twilio.com') ? opts.body.get('Body') : JSON.parse(opts.body).text);
+    messages.push(new URL(url).hostname === 'api.twilio.com' ? opts.body.get('Body') : JSON.parse(opts.body).text);
     return new Response('{}');
   });
   const path = '/api/me/channels';
