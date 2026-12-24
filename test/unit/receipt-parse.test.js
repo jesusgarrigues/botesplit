@@ -23,3 +23,13 @@ const SAMPLES = {
 };
 for (const [lang, [text, want]] of Object.entries(SAMPLES)) test(`receipt text (${lang}): merchant, date and the real total (not subtotal/tax/cash/change)`, () => { assert.deepEqual(parseReceiptText(text, { now: new Date('2026-12-20') }), want); });
 test('garbage in → nothing invented', () => { assert.deepEqual(parseReceiptText('#### ~~ ..', {}), { merchant: null, date: null, amount: null }); assert.deepEqual(parseReceiptText('', {}), { merchant: null, date: null, amount: null }); });
+
+test('Chinese receipt with spaced labels, full-width digits and a discount', () => {
+  const r = parseReceiptText('超市\n日 期：２０２５ 年 ３ 月 ８ 日\n合 计 120.00\n优惠 20.50\n实 付 ￥９９．５０\n现金收款 200.00\n找零 100.50');
+  assert.deepEqual(r, { merchant: '超市', amount: 9950, date: '2025-03-08' });
+});
+test('local receipt numerals use the same minor units', () => {
+  for (const total of ['١٢٫٥٠', '۱۲٫۵۰', '१२.५०', '১২.৫০', '๑๒.๕๐']) {
+    assert.equal(parseReceiptText(total).amount, 1250);
+  }
+});

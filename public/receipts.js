@@ -13,10 +13,20 @@ export async function prepareImage(file) {
 
 const OCR_BY_UI = { en: 'eng', es: 'spa', fr: 'fra', de: 'deu', it: 'ita', pt: 'por', nl: 'nld', pl: 'pol', tr: 'tur', id: 'ind', vi: 'vie', ca: 'cat', gl: 'glg', ru: 'rus', uk: 'ukr',
   ar: 'ara', ja: 'jpn', ko: 'kor', zh: 'chi_sim', hi: 'hin', bn: 'ben', th: 'tha', fa: 'fas', ur: 'urd' };
-let scriptLoaded; const loadScript = () => (scriptLoaded ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/vendor/tesseract/tesseract.min.js'; s.onload = res; s.onerror = () => rej(new Error(t('The local reader is not installed on this server'))); document.head.append(s); }));
+let scriptLoaded; const loadScript = () => (scriptLoaded ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/vendor/tesseract/tesseract.min.js'; s.onload = res; s.onerror = () => { scriptLoaded = null; s.remove(); rej(new Error(t('The local reader is not installed on this server'))); }; document.head.append(s); }));
 
 /** Which OCR languages this server hosts (cached for offline use). */
-export async function ocrLanguages() { try { return (await api('GET', '/api/ocr/languages')).languages; } catch { return ['eng']; } }
+let available;
+export async function ocrLanguages() {
+  const key = 'bs.ocr.languages';
+  try {
+    available = (await api('GET', '/api/ocr/languages')).languages;
+    localStorage.setItem(key, JSON.stringify(available));
+  } catch {
+    try { available ||= JSON.parse(localStorage.getItem(key)); } catch { /* storage disabled */ }
+  }
+  return Array.isArray(available) ? available : ['eng'];
+}
 
 /** Local OCR: the image never leaves the device. Returns the parsed { merchant, date, amount, text }. */
 export async function readLocally(blob, onProgress) {

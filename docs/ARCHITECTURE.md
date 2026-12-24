@@ -58,5 +58,5 @@ client ── mutate(op) ──► outbox (IndexedDB) ──► POST /api/sync �
 - **SQLite, one instance.** Operational simplicity. No horizontal scaling; rate limits and sign-in lockouts live in memory (they reset with the process).
 - **`node:sqlite`** (Node ≥ 22.5) instead of a native addon: no compilation, small images, trivial multi-arch. It is flagged experimental in Node 22; it is isolated in `src/db/index.js`.
 - **No pagination** on `/api/groups/:id/data`: a group with tens of thousands of expenses would be slow.
-- **OCR languages.** The image ships Latin and Cyrillic models; others can be dropped into `DATA_DIR/ocr/lang`.
+- **OCR languages.** The image ships models for all 24 interface languages; others can be dropped into `DATA_DIR/ocr/lang`.
 - Every significant new decision should be recorded as a short ADR in `docs/adr/`.
