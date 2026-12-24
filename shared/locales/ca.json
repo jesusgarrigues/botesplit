@@ -660,10 +660,13 @@
  "Use these details": "Use these details",
  "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.",
  "Sender address": "Adreça del remitent",
- "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "Envia per Resend els codis de verificació, la recuperació de contrasenya i les alertes per correu. El domini del remitent hi ha d’estar verificat.",
  "Send a test email": "Envia un correu de prova",
  "Test email sent to {email}": "Correu de prova enviat a {email}",
  "Add your email address in Profile first": "Afegeix primer el teu correu electrònic al Perfil",
  "Email is currently configured on the server. Saving here replaces it.": "El correu està configurat ara al servidor. Si deses aquí, es farà servir això en lloc seu.",
- "Email delivery works.": "L’enviament de correu funciona."
+ "Email delivery works.": "L’enviament de correu funciona.",
+ "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "Envia els codis de verificació, la recuperació de contrasenya i les alertes per correu. Amb Resend, el domini del remitent hi ha d’estar verificat. Amb Gmail, fes servir smtp.gmail.com, el port 587 i una contrasenya d’aplicació.",
+ "SMTP server": "Servidor SMTP",
+ "Port": "Port",
+ "API key or password": "Clau d’API o contrasenya"
 }

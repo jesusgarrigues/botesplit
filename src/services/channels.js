@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto';
+import nodemailer from 'nodemailer';
 import { db, getSetting } from '../db/index.js';
 import { bad } from '../lib/errors.js';
 import { sha256, safeEqual, decryptSecret } from '../lib/crypto.js';
@@ -10,9 +11,9 @@ const env = process.env;
 /** Email settings saved by the administrator win; the environment variables remain as a fallback. */
 export function mailConfig() {
   const saved = getSetting('mail_provider', null);
-  if (saved?.api_key_enc && saved.from) return { source: 'admin', from: saved.from, api_key_enc: saved.api_key_enc };
-  if (env.RESEND_API_KEY && env.MAIL_FROM) return { source: 'env', from: env.MAIL_FROM };
-  return { source: null, from: '' };
+  if (saved?.api_key_enc && saved.from) return { source: 'admin', type: 'resend', ...saved };
+  if (env.RESEND_API_KEY && env.MAIL_FROM) return { source: 'env', type: 'resend', from: env.MAIL_FROM };
+  return { source: null, type: 'resend', from: '' };
 }
 
 export function channelConfig() {
@@ -23,6 +24,13 @@ export function channelConfig() {
   };
 }
 
+/** SMTP always requires TLS with a valid certificate: implicit on 465, STARTTLS on the other ports. */
+async function sendSmtp({ host, port, user, from }, pass, to, text) {
+  const transport = nodemailer.createTransport({ host, port, secure: port === 465, requireTLS: port !== 465, auth: { user, pass },
+    connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 8000, disableFileAccess: true, disableUrlAccess: true });
+  try { await transport.sendMail({ from, to, subject: 'BoteSplit', text }); } finally { transport.close(); }
+}
+
 export async function send(channel, destination, message) {
   const post = (url, headers, body) => fetch(url, { method: 'POST', headers, body, redirect: 'error', signal: AbortSignal.timeout(8000) });
   const json = { 'content-type': 'application/json' };
@@ -30,6 +38,7 @@ export async function send(channel, destination, message) {
   if (channel === 'email') {
     const mail = mailConfig();
     const key = mail.api_key_enc ? decryptSecret(mail.api_key_enc) : env.RESEND_API_KEY;
+    if (mail.type === 'smtp') return sendSmtp(mail, key, destination, message);
     r = await post('https://api.resend.com/emails', { ...json, authorization: 'Bearer ' + key },
       JSON.stringify({ from: mail.from, to: [destination], subject: 'BoteSplit', text: message }));
   } else if (channel === 'sms') {

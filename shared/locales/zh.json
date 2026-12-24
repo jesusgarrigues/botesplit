@@ -648,10 +648,13 @@
  "Use these details": "使用这些信息",
  "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "使用你自己的 ChatGPT、Claude 或其他应用。只有分享照片或授权访问时，照片才会离开你的设备。",
  "Sender address": "发件人地址",
- "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "通过 Resend 发送验证码、密码找回邮件和邮件提醒。发件人的域名必须已在 Resend 验证。",
  "Send a test email": "发送测试邮件",
  "Test email sent to {email}": "测试邮件已发送至 {email}",
  "Add your email address in Profile first": "请先在个人资料中添加你的邮箱地址",
  "Email is currently configured on the server. Saving here replaces it.": "邮件目前在服务器上配置。在此保存将取代该配置。",
- "Email delivery works.": "邮件发送正常。"
+ "Email delivery works.": "邮件发送正常。",
+ "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "发送验证码、密码找回邮件和邮件提醒。使用 Resend 时，发件人的域名必须已在其中验证。使用 Gmail 时，请填写 smtp.gmail.com、端口 587 和应用专用密码。",
+ "SMTP server": "SMTP 服务器",
+ "Port": "端口",
+ "API key or password": "API 密钥或密码"
 }

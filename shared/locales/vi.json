@@ -648,10 +648,13 @@
  "Use these details": "Use these details",
  "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.",
  "Sender address": "Địa chỉ người gửi",
- "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "Gửi mã xác minh, khôi phục mật khẩu và cảnh báo qua email bằng Resend. Tên miền của người gửi phải được xác minh tại đó.",
  "Send a test email": "Gửi email thử",
  "Test email sent to {email}": "Đã gửi email thử tới {email}",
  "Add your email address in Profile first": "Trước tiên hãy thêm địa chỉ email của bạn trong Hồ sơ",
  "Email is currently configured on the server. Saving here replaces it.": "Email hiện được cấu hình trên máy chủ. Lưu tại đây sẽ thay thế cấu hình đó.",
- "Email delivery works.": "Gửi email hoạt động bình thường."
+ "Email delivery works.": "Gửi email hoạt động bình thường.",
+ "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "Gửi mã xác minh, khôi phục mật khẩu và cảnh báo qua email. Với Resend, tên miền của người gửi phải được xác minh tại đó. Với Gmail, dùng smtp.gmail.com, cổng 587 và mật khẩu ứng dụng.",
+ "SMTP server": "Máy chủ SMTP",
+ "Port": "Cổng",
+ "API key or password": "Khóa API hoặc mật khẩu"
 }

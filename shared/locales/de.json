@@ -654,10 +654,13 @@
  "Use these details": "Angaben übernehmen",
  "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Nutze dein eigenes ChatGPT, Claude oder eine andere App. Das Foto verlässt dein Gerät nur, wenn du es teilst oder den Zugriff erlaubst.",
  "Sender address": "Absenderadresse",
- "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "Versendet Bestätigungscodes, Passwort-Wiederherstellung und E-Mail-Benachrichtigungen über Resend. Die Domain des Absenders muss dort verifiziert sein.",
  "Send a test email": "Test-E-Mail senden",
  "Test email sent to {email}": "Test-E-Mail an {email} gesendet",
  "Add your email address in Profile first": "Hinterlege zuerst deine E-Mail-Adresse im Profil",
  "Email is currently configured on the server. Saving here replaces it.": "E-Mail ist derzeit auf dem Server konfiguriert. Speichern ersetzt diese Einstellung.",
- "Email delivery works.": "Der E-Mail-Versand funktioniert."
+ "Email delivery works.": "Der E-Mail-Versand funktioniert.",
+ "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "Versendet Bestätigungscodes, Passwort-Wiederherstellung und E-Mail-Benachrichtigungen. Bei Resend muss die Domain des Absenders dort verifiziert sein. Für Gmail smtp.gmail.com, Port 587 und ein App-Passwort verwenden.",
+ "SMTP server": "SMTP-Server",
+ "Port": "Port",
+ "API key or password": "API-Schlüssel oder Passwort"
 }

@@ -654,10 +654,13 @@
  "Use these details": "Use these details",
  "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.",
  "Sender address": "نشانی فرستنده",
- "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "کدهای تأیید، بازیابی گذرواژه و هشدارهای ایمیلی را از طریق Resend می‌فرستد. دامنهٔ فرستنده باید آنجا تأیید شده باشد.",
  "Send a test email": "ارسال ایمیل آزمایشی",
  "Test email sent to {email}": "ایمیل آزمایشی به {email} ارسال شد",
  "Add your email address in Profile first": "ابتدا نشانی ایمیل خود را در نمایه اضافه کنید",
  "Email is currently configured on the server. Saving here replaces it.": "ایمیل اکنون روی سرور پیکربندی شده است. ذخیره در اینجا جایگزین آن می‌شود.",
- "Email delivery works.": "ارسال ایمیل کار می‌کند."
+ "Email delivery works.": "ارسال ایمیل کار می‌کند.",
+ "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "کدهای تأیید، بازیابی گذرواژه و هشدارهای ایمیلی را می‌فرستد. در Resend دامنهٔ فرستنده باید تأیید شده باشد. برای Gmail از smtp.gmail.com، درگاه 587 و گذرواژهٔ برنامه استفاده کنید.",
+ "SMTP server": "سرور SMTP",
+ "Port": "درگاه",
+ "API key or password": "کلید API یا گذرواژه"
 }

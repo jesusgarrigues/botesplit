@@ -29,10 +29,14 @@ export async function adminView({ shell, loading, route }) {
     <label class="inline"><input type="checkbox" name="push_enabled" ${s.push_enabled ? 'checked' : ''}> ${esc(t('Allow push alerts'))}</label>
     <h3 style="margin-top:14px">${esc(t('Alerts available to users'))}</h3><p class="muted small">${esc(t('Those marked “optional” are off by default: they are only sent, and only shown in users’ preferences, if you enable them here.'))}</p>
     ${s.notifications.map((n) => `<label class="inline"><input type="checkbox" data-nt="${n.type}" ${n.enabled ? 'checked' : ''}> ${esc(t(n.label))} ${n.gated ? `<span class="chip gray">${esc(t('optional'))}</span>` : ''}</label>`).join('')}<p></p><button class="block">${esc(t('Save settings'))}</button></form>
-    <form id="mf" class="card"><h3>${esc(t('Email'))}</h3><p class="muted small">${esc(t('Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.'))}</p>
+    <form id="mf" class="card"><h3>${esc(t('Email'))}</h3><p class="muted small">${esc(t('Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.'))}</p>
       ${data.mail.source === 'env' ? `<p class="warn small">${esc(t('Email is currently configured on the server. Saving here replaces it.'))}</p>` : ''}
+      <label for="mtype">${esc(t('Provider type'))}</label><select id="mtype" name="type"><option value="smtp">SMTP (Gmail, Outlook…)</option><option value="resend" ${data.mail.source && data.mail.type === 'resend' ? 'selected' : ''}>Resend</option></select>
+      <div id="msmtp"><label for="mhost">${esc(t('SMTP server'))}</label><input id="mhost" name="host" value="${esc(data.mail.host)}" maxlength="253" autocapitalize="none" placeholder="smtp.gmail.com">
+        <label for="mport">${esc(t('Port'))}</label><select id="mport" name="port">${[587, 465, 2525].map((p) => `<option ${data.mail.port === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
+        <label for="muser">${esc(t('Username'))}</label><input id="muser" name="user" value="${esc(data.mail.user)}" maxlength="200" autocapitalize="none" autocomplete="off"></div>
       <label for="mfrom">${esc(t('Sender address'))}</label><input id="mfrom" name="from" value="${esc(data.mail.from)}" maxlength="200" required placeholder="BoteSplit <botesplit@example.com>">
-      <label for="mkey">${esc(t('API key'))} ${data.mail.source === 'admin' ? `(${esc(t('leave empty to keep the current one'))})` : ''}</label><input id="mkey" name="api_key" type="password" autocomplete="off" maxlength="500" ${data.mail.source === 'admin' ? '' : 'required'}><p></p>
+      <label for="mkey">${esc(t('API key or password'))} ${data.mail.source === 'admin' ? `(${esc(t('leave empty to keep the current one'))})` : ''}</label><input id="mkey" name="api_key" type="password" autocomplete="off" maxlength="500" ${data.mail.source === 'admin' ? '' : 'required'}><p></p>
       <button class="block">${esc(t('Save'))}</button>
       ${data.mail.source ? `<p></p><button type="button" class="ghost block" id="mtest">${esc(t('Send a test email'))}</button>` : ''}
       ${data.mail.source === 'admin' ? `<p></p><button type="button" class="danger block" id="mdel">${esc(t('Remove'))}</button>` : ''}</form>`; }
@@ -80,8 +84,12 @@ export async function adminView({ shell, loading, route }) {
     await api('PUT', '/api/admin/settings', { app_name: f.get('app_name'), registration_enabled: f.has('registration_enabled'), password_login_enabled: f.has('password_login_enabled'), push_enabled: f.has('push_enabled'),
       notifications: $$('[data-nt]').map((c) => ({ type: c.dataset.nt, enabled: c.checked })) }); toast(t('Settings saved')); route(); }));
 
-  $('#mf')?.addEventListener('submit', guard(async (e) => { e.preventDefault(); const f = new FormData(e.target);
-    await api('PUT', '/api/admin/mail', { from: f.get('from'), ...(f.get('api_key') ? { api_key: f.get('api_key') } : {}) }); state.config = null; toast(t('Settings saved')); route(); }));
+  if ($('#mf')) {
+    const sync = () => { const smtp = $('#mtype').value === 'smtp'; $('#msmtp').hidden = !smtp; for (const id of ['#mhost', '#muser']) $(id).required = smtp; };
+    $('#mtype').onchange = sync; sync();
+  }
+  $('#mf')?.addEventListener('submit', guard(async (e) => { e.preventDefault(); const f = new FormData(e.target); const smtp = f.get('type') === 'smtp';
+    await api('PUT', '/api/admin/mail', { type: f.get('type'), from: f.get('from'), ...(smtp ? { host: f.get('host'), port: Number(f.get('port')), user: f.get('user') } : {}), ...(f.get('api_key') ? { api_key: f.get('api_key') } : {}) }); state.config = null; toast(t('Settings saved')); route(); }));
   $('#mtest')?.addEventListener('click', guard(async () => { const r = await api('POST', '/api/admin/mail/test'); toast(t('Test email sent to {email}', { email: r.email })); }));
   $('#mdel')?.addEventListener('click', guard(async () => { if (await confirmBox(t('Remove') + ' · ' + t('Email') + '?')) { await api('DELETE', '/api/admin/mail'); state.config = null; route(); } }));
 

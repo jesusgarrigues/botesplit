@@ -20,7 +20,11 @@ To validate delivery, use your own test account, request and confirm a code, opt
 
 ## Email from the administration panel
 
-Administration > Settings > Email stores the Resend key and the sender address without touching the server or restarting. The key is encrypted at rest with the installation key (`BOTESPLIT_SECRET_KEY` or `secret.key` in the data directory) and is never shown again. Values saved here take precedence over the environment variables. Removing them falls back to the environment. The test button sends a message to the address in the administrator's own profile.
+Administration > Settings > Email stores the email provider and the sender address without touching the server or restarting. Choose Resend (API key) or SMTP (server, port, username and password). SMTP always requires TLS with a valid certificate. The key or password is encrypted at rest with the installation key (`BOTESPLIT_SECRET_KEY` or `secret.key` in the data directory) and is never shown again. Values saved here take precedence over the environment variables. Removing them falls back to the environment. Changing the provider, SMTP server or username requires entering the key or password again.
+
+For Gmail, use `smtp.gmail.com`, port 587, your full Gmail address as the username and an [app password](https://support.google.com/accounts/answer/185833), which requires 2-Step Verification. To send from another address, first add it in Gmail under Settings > Accounts > Send mail as. Otherwise Gmail replaces the sender with the account address. Gmail daily sending limits apply.
+
+The test button sends a message to the address in the administrator's own profile.
 
 ## Password recovery
 

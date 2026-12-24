@@ -648,10 +648,13 @@
  "Use these details": "Use these details",
  "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.",
  "Sender address": "ที่อยู่ผู้ส่ง",
- "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "ส่งรหัสยืนยัน การกู้คืนรหัสผ่าน และการแจ้งเตือนทางอีเมลผ่าน Resend โดเมนของผู้ส่งต้องได้รับการยืนยันที่นั่น",
  "Send a test email": "ส่งอีเมลทดสอบ",
  "Test email sent to {email}": "ส่งอีเมลทดสอบไปที่ {email} แล้ว",
  "Add your email address in Profile first": "เพิ่มที่อยู่อีเมลของคุณในโปรไฟล์ก่อน",
  "Email is currently configured on the server. Saving here replaces it.": "ขณะนี้อีเมลตั้งค่าไว้บนเซิร์ฟเวอร์ การบันทึกที่นี่จะใช้แทนค่าเดิม",
- "Email delivery works.": "การส่งอีเมลใช้งานได้"
+ "Email delivery works.": "การส่งอีเมลใช้งานได้",
+ "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "ส่งรหัสยืนยัน การกู้คืนรหัสผ่าน และการแจ้งเตือนทางอีเมล หากใช้ Resend โดเมนของผู้ส่งต้องได้รับการยืนยันที่นั่น หากใช้ Gmail ให้ใช้ smtp.gmail.com พอร์ต 587 และรหัสผ่านสำหรับแอป",
+ "SMTP server": "เซิร์ฟเวอร์ SMTP",
+ "Port": "พอร์ต",
+ "API key or password": "คีย์ API หรือรหัสผ่าน"
 }

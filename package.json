@@ -21,6 +21,7 @@
     "@fastify/static": "^11.0.0",
     "@simplewebauthn/server": "^14.2.1",
     "fastify": "^5.12.10",
+    "nodemailer": "^11.1.0",
     "openid-client": "^6.9.1",
     "web-push": "^4.0.0",
     "zod": "^4.6.7"

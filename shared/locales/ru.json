@@ -666,10 +666,13 @@
  "Use these details": "Use these details",
  "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.",
  "Sender address": "Адрес отправителя",
- "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "Отправляет через Resend коды подтверждения, письма для восстановления пароля и уведомления. Домен отправителя должен быть там подтверждён.",
  "Send a test email": "Отправить тестовое письмо",
  "Test email sent to {email}": "Тестовое письмо отправлено на {email}",
  "Add your email address in Profile first": "Сначала добавьте свой адрес эл. почты в профиле",
  "Email is currently configured on the server. Saving here replaces it.": "Сейчас почта настроена на сервере. Сохранённые здесь настройки заменят их.",
- "Email delivery works.": "Отправка почты работает."
+ "Email delivery works.": "Отправка почты работает.",
+ "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "Отправляет коды подтверждения, письма для восстановления пароля и уведомления. Для Resend домен отправителя должен быть там подтверждён. Для Gmail используйте smtp.gmail.com, порт 587 и пароль приложения.",
+ "SMTP server": "SMTP-сервер",
+ "Port": "Порт",
+ "API key or password": "Ключ API или пароль"
 }

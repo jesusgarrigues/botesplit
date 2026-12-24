@@ -666,10 +666,13 @@
  "Use these details": "Użyj tych danych",
  "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Użyj własnego ChatGPT, Claude lub innej aplikacji. Zdjęcie opuszcza Twoje urządzenie tylko wtedy, gdy je udostępnisz lub zezwolisz na dostęp.",
  "Sender address": "Adres nadawcy",
- "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "Wysyła przez Resend kody weryfikacyjne, odzyskiwanie hasła i powiadomienia e-mail. Domena nadawcy musi być tam zweryfikowana.",
  "Send a test email": "Wyślij e-mail testowy",
  "Test email sent to {email}": "E-mail testowy wysłano na {email}",
  "Add your email address in Profile first": "Najpierw dodaj swój adres e-mail w Profilu",
  "Email is currently configured on the server. Saving here replaces it.": "Poczta jest obecnie skonfigurowana na serwerze. Zapisanie tutaj zastąpi te ustawienia.",
- "Email delivery works.": "Wysyłanie e-maili działa."
+ "Email delivery works.": "Wysyłanie e-maili działa.",
+ "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "Wysyła kody weryfikacyjne, odzyskiwanie hasła i powiadomienia e-mail. W Resend domena nadawcy musi być zweryfikowana. W Gmailu użyj smtp.gmail.com, portu 587 i hasła do aplikacji.",
+ "SMTP server": "Serwer SMTP",
+ "Port": "Port",
+ "API key or password": "Klucz API lub hasło"
 }

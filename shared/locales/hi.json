@@ -654,10 +654,13 @@
  "Use these details": "Use these details",
  "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.",
  "Sender address": "प्रेषक का पता",
- "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "सत्यापन कोड, पासवर्ड रिकवरी और ईमेल अलर्ट Resend के ज़रिए भेजता है। प्रेषक का डोमेन वहाँ सत्यापित होना चाहिए।",
  "Send a test email": "परीक्षण ईमेल भेजें",
  "Test email sent to {email}": "परीक्षण ईमेल {email} पर भेजा गया",
  "Add your email address in Profile first": "पहले प्रोफ़ाइल में अपना ईमेल पता जोड़ें",
  "Email is currently configured on the server. Saving here replaces it.": "ईमेल अभी सर्वर पर कॉन्फ़िगर है। यहाँ सहेजने पर वह बदल जाएगा।",
- "Email delivery works.": "ईमेल भेजना काम कर रहा है।"
+ "Email delivery works.": "ईमेल भेजना काम कर रहा है।",
+ "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "सत्यापन कोड, पासवर्ड रिकवरी और ईमेल अलर्ट भेजता है। Resend के लिए प्रेषक का डोमेन वहाँ सत्यापित होना चाहिए। Gmail के लिए smtp.gmail.com, पोर्ट 587 और ऐप पासवर्ड का उपयोग करें।",
+ "SMTP server": "SMTP सर्वर",
+ "Port": "पोर्ट",
+ "API key or password": "API कुंजी या पासवर्ड"
 }

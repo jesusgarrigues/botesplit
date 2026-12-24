@@ -654,10 +654,13 @@
  "Use these details": "Use these details",
  "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.",
  "Sender address": "Gönderen adresi",
- "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "Doğrulama kodlarını, parola kurtarma iletilerini ve e-posta uyarılarını Resend ile gönderir. Gönderenin alan adı orada doğrulanmış olmalıdır.",
  "Send a test email": "Test e-postası gönder",
  "Test email sent to {email}": "Test e-postası {email} adresine gönderildi",
  "Add your email address in Profile first": "Önce Profil bölümüne e-posta adresini ekle",
  "Email is currently configured on the server. Saving here replaces it.": "E-posta şu anda sunucuda yapılandırılmış. Buraya kaydetmek onun yerine geçer.",
- "Email delivery works.": "E-posta gönderimi çalışıyor."
+ "Email delivery works.": "E-posta gönderimi çalışıyor.",
+ "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "Doğrulama kodlarını, parola kurtarma iletilerini ve e-posta uyarılarını gönderir. Resend için gönderenin alan adı orada doğrulanmış olmalıdır. Gmail için smtp.gmail.com, 587 numaralı bağlantı noktası ve bir uygulama şifresi kullanın.",
+ "SMTP server": "SMTP sunucusu",
+ "Port": "Bağlantı noktası",
+ "API key or password": "API anahtarı veya parola"
 }

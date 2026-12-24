@@ -648,10 +648,13 @@
  "Use these details": "この内容を使う",
  "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "自分のChatGPT、Claudeなどのアプリを使います。写真を共有するかアクセスを許可した場合にのみ、写真が端末の外に送信されます。",
  "Sender address": "送信元アドレス",
- "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "確認コード、パスワードの再設定、メール通知を Resend 経由で送信します。送信元のドメインは Resend で認証済みである必要があります。",
  "Send a test email": "テストメールを送信",
  "Test email sent to {email}": "{email} にテストメールを送信しました",
  "Add your email address in Profile first": "先にプロフィールでメールアドレスを追加してください",
  "Email is currently configured on the server. Saving here replaces it.": "メールは現在サーバー側で設定されています。ここで保存すると置き換わります。",
- "Email delivery works.": "メール送信は正常に動作しています。"
+ "Email delivery works.": "メール送信は正常に動作しています。",
+ "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "確認コード、パスワードの再設定、メール通知を送信します。Resend の場合、送信元のドメインが認証済みである必要があります。Gmail の場合は smtp.gmail.com、ポート 587、アプリ パスワードを使用してください。",
+ "SMTP server": "SMTP サーバー",
+ "Port": "ポート",
+ "API key or password": "API キーまたはパスワード"
 }

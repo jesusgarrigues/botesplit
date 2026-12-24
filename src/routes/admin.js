@@ -118,23 +118,30 @@ export default async function adminRoutes(app) {
     setSetting('ai_provider', next); audit('admin.ai.update', { req, user: a, detail: `enabled=${!!next.enabled} type=${next.type}` }); return aiOut();
   });
 
-  // ---- Email delivery (Resend). The key is write-only: it is encrypted at rest and never returned. ----
-  const mailOut = () => { const { source, from } = mailConfig(); return { source, from }; };
+  // ---- Email delivery (Resend or SMTP). The key or password is write-only: it is encrypted at rest and never returned. ----
+  const mailOut = () => { const { source, type, from, host = '', port = 587, user = '' } = mailConfig(); return { source, type, from, host, port, user }; };
   const sender = z.string().trim().max(200).refine((v) => !/[\r\n]/.test(v) && z.string().email().safeParse(v.match(/^[^<>]*<([^<>]+)>$/)?.[1] ?? v).success, 'Invalid email');
   app.get('/api/admin/mail', async (req) => { requireAdmin(req); return mailOut(); });
   app.put('/api/admin/mail', async (req) => {
-    const a = requireAdmin(req); const b = parse(z.object({ from: sender, api_key: text(500).optional() }), req.body);
-    const api_key_enc = b.api_key ? encryptSecret(b.api_key) : getSetting('mail_provider', null)?.api_key_enc;
+    const a = requireAdmin(req); const b = parse(z.object({ type: z.enum(['resend', 'smtp']).default('resend'), from: sender, api_key: text(500).optional(),
+      host: z.string().trim().toLowerCase().regex(/^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/).optional(), port: z.union([z.literal(465), z.literal(587), z.literal(2525)]).default(587), user: text(200).optional() }), req.body);
+    const old = getSetting('mail_provider', null); const smtp = b.type === 'smtp';
+    if (smtp && (!b.host || !b.user)) throw bad('Invalid value');
+    // Never send a stored credential to a different service, server or account.
+    const same = old && (old.type || 'resend') === b.type && (!smtp || (old.host === b.host && old.user === b.user));
+    // Google shows app passwords in groups separated by spaces that are not part of the password.
+    const secret = b.api_key && smtp && b.host === 'smtp.gmail.com' ? b.api_key.replace(/\s/g, '') : b.api_key;
+    const api_key_enc = secret ? encryptSecret(secret) : same ? old.api_key_enc : null;
     if (!api_key_enc) throw bad('Invalid value');
-    setSetting('mail_provider', { from: b.from, api_key_enc });
-    audit('admin.mail.update', { req, user: a, detail: `from=${b.from}${b.api_key ? ' key=changed' : ''}` }); return mailOut();
+    setSetting('mail_provider', { type: b.type, from: b.from, api_key_enc, ...(smtp ? { host: b.host, port: b.port, user: b.user } : {}) });
+    audit('admin.mail.update', { req, user: a, detail: `type=${b.type} from=${b.from}${smtp ? ` host=${b.host}` : ''}${b.api_key ? ' key=changed' : ''}` }); return mailOut();
   });
   app.delete('/api/admin/mail', async (req) => { const a = requireAdmin(req); setSetting('mail_provider', null); audit('admin.mail.delete', { req, user: a }); return mailOut(); });
   app.post('/api/admin/mail/test', async (req) => {
     const a = requireAdmin(req);
     if (!mailConfig().source) throw bad('Provider not configured');
     if (!a.email) throw bad('Add your email address in Profile first');
-    throttle(`mail-test|${a.id}`, 5);
+    throttle(`mail-test|${a.id}`, 10);
     try { await send('email', a.email, translatorFor(a.locale).t('Email delivery works.')); } catch { throw bad('Delivery failed. Check the address and try again.'); }
     return { email: a.email };
   });
