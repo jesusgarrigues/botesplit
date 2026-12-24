@@ -51,10 +51,10 @@ export function schedule(user, groupId, input) {
 }
 
 export function plans(groupId) {
-  return db.prepare('SELECT id,kind,source_id,due,cadence,zone,payload,paused FROM schedules WHERE group_id=? ORDER BY due,id').all(groupId)
+  return db.prepare('SELECT id,kind,source_id,due,cadence,anchor,zone,payload,paused FROM schedules WHERE group_id=? ORDER BY due,id').all(groupId)
     .map(({ payload, ...p }) => {
       const x = JSON.parse(payload);
-      return { ...p, amount: x.amount, description: x.description || x.note, member_id: x.member_id };
+      return { ...p, from_pool: !!x.from_pool, amount: x.amount, description: x.description || x.note, member_id: x.member_id };
     });
 }
 

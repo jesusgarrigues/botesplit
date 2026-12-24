@@ -57,6 +57,17 @@ test('sign-up and creating a group (online)', async () => {
 test('budgets show remaining spending and overspending separately from the fund', async () => {
   assert.match(await page.innerText('#budget-link'), /Remaining.*40.00/);
   await page.click('#budget-link');
+  assert.equal(await page.locator('.month-chart button').count(), 6);
+  assert.match(await page.innerText('.personal-month'), /30.00/);
+  await page.click('.month-chart button:nth-child(5)');
+  assert.match(await page.innerText('#comparison .trend-total'), /0.00/);
+  await page.selectOption('#period', { index: 0 });
+  assert.match(await page.innerText('#comparison .trend-total'), /60.00/);
+  await page.click('#edit-budget');
+  await page.fill('#limits [data-budget=total]', '75');
+  await page.click('#limits button');
+  await page.waitForSelector('.budget-panel .near', { timeout: 5000 });
+  assert.match(await page.innerText('.budget-panel .near'), /Near budget limit.*Remaining.*15.00/);
   await page.click('#edit-budget');
   await page.fill('#limits [data-budget=total]', '50');
   await page.fill('#limits [data-budget=food]', '30');

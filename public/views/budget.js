@@ -26,11 +26,12 @@ export function readBudgets(form) {
 export function meter(limit, used, currency, label = t('Budget')) {
   if (!limit) return '';
   const left = limit - used;
-  const percent = Math.round(used * 100 / limit);
-  return `<div class="budget-meter ${left < 0 ? 'over' : ''}">
+  const percent = Math.floor(used * 100 / limit);
+  const near = left >= 0 && percent >= 80;
+  return `<div class="budget-meter ${left < 0 ? 'over' : near ? 'near' : ''}">
     <div><b>${esc(label)}</b><span>${money(used, currency)} / ${money(limit, currency)}</span></div>
     <progress max="${limit}" value="${Math.min(limit, used)}" aria-label="${esc(label)}"></progress>
-    <div><strong>${esc(left < 0 ? t('Over budget') : t('Remaining'))} · ${money(Math.abs(left), currency)}</strong><span>${percent}%</span></div>
+    <div><strong>${near ? esc(t('Near budget limit')) + ' · ' : ''}${esc(left < 0 ? t('Over budget') : t('Remaining'))} · ${money(Math.abs(left), currency)}</strong><span>${percent}%</span></div>
   </div>`;
 }
 
