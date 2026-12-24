@@ -1,3 +1,4 @@
+import { plans, schedule, updatePlan } from '../services/plans.js';
 import { db, tx } from '../db/index.js';
 import { rand } from '../lib/crypto.js';
 import { bad, forbidden, notFound } from '../lib/errors.js';
@@ -27,7 +28,19 @@ export default async function groupRoutes(app) {
     const d = groupData(g.id);
     const community = g.community_id ? db.prepare('SELECT id,name,currency FROM communities WHERE id=?').get(g.community_id) : null;
     const community_people = g.community_id ? db.prepare('SELECT id,user_id,name FROM community_people WHERE community_id=? ORDER BY name').all(g.community_id) : [];
-    return { ...d, community, community_people, me: me.id, my_role: me.role, server_time: new Date().toISOString() };
+    return { ...d, schedules: plans(g.id), community, community_people, me: me.id, my_role: me.role, server_time: new Date().toISOString() };
+  });
+  app.post('/api/groups/:id/plans', async req => schedule(requireUser(req), Number(req.params.id), req.body));
+  app.post('/api/groups/:id/plans/:plan', async req => updatePlan(requireUser(req), Number(req.params.id),
+    Number(req.params.plan), req.body?.action, req.body?.due));
+  app.put('/api/groups/:id/goal', async req => {
+    const user = requireUser(req);
+    const g = loadGroup(Number(req.params.id));
+    requireGroupAdmin(g.id, user);
+    if (!g.pool_enabled || g.archived) throw bad('Invalid request');
+    const { amount } = parse(z.object({ amount: z.number().int().positive().max(999999999).nullable() }), req.body);
+    db.prepare('UPDATE groups SET savings_goal=? WHERE id=?').run(amount, g.id);
+    return { ok: true };
   });
   app.patch('/api/groups/:id', async (req) => {
     const u = requireUser(req); const g = loadGroup(Number(req.params.id)); requireGroupAdmin(g.id, u);

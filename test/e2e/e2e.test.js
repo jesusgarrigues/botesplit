@@ -69,6 +69,27 @@ test('budgets show remaining spending and overspending separately from the fund'
   await page.click('[data-tab=expenses]');
 });
 
+test('a fund target and a future expense do not modify the current balance', async () => {
+  await page.click('[data-tab=fund]');
+  await page.click('#goal');
+  await page.fill('[data-budget=goal]', '500,50');
+  await page.click('.modal button.block');
+  await page.waitForSelector('progress[max="50050"]', { timeout: 5000 });
+  assert.match(await page.innerText('.wallet .balance'), /0.00/);
+  await page.click('[data-tab=summary]');
+  await page.click('#repeat');
+  await page.selectOption('#schedule [name=cadence]', 'weekly');
+  assert.match(await page.innerText('#split-preview'), /Luis/);
+  await page.click('#schedule button');
+  await page.waitForSelector('[data-plan]', { timeout: 5000 });
+  assert.match(await page.innerText('[data-plan]'), /Dinner/);
+  await page.click('[data-plan] [data-action=remove]');
+  await page.click('[data-yes]');
+  await page.waitForSelector('#repeat', { timeout: 5000 });
+  assert.equal(await page.locator('[data-plan]').count(), 0);
+  await page.click('[data-tab=expenses]');
+});
+
 test('quick actions, duplicate cancellation, personal activity and CSV download', async () => {
   await page.goto(BASE + '/#/');
   await page.click('#quick-add');

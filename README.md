@@ -107,3 +107,5 @@ Architecture → [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Standards → [
 ## License
 
 [AGPL-3.0-or-later](LICENSE). If you offer a modified BoteSplit as a service, you must publish your changes.
+
+See [Recurring expenses and savings](docs/RECURRING.md) for scheduling and fund goals.

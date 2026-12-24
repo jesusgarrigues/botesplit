@@ -275,3 +275,8 @@ button.budget-link{display:block;width:100%;background:var(--card);color:var(--t
  .wallet-shortcuts svg{transition:transform .15s ease}
  .budget-meter progress::-webkit-progress-value{transition:width .25s ease}
 }
+.plan-row{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;overflow-wrap:anywhere}
+.plan-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.plan-buttons button{min-height:44px}
+#split-preview{white-space:pre-line;overflow-wrap:anywhere}
+#schedule select{min-width:0;max-width:100%}

@@ -55,17 +55,18 @@ export function prepareExpense(g, input) {
 const assertWritable = (g) => { if (g.archived) throw bad('The group is archived (read-only)'); };
 const canEdit = (me, createdBy, user) => { if (!isGroupAdmin(me) && createdBy !== user.id) throw forbidden('Only its creator or a group administrator'); };
 
-export function createExpense(user, groupId, input) {
+export function createExpense(user, groupId, input, advance) {
   const g = loadGroup(groupId); myMember(g.id, user); assertWritable(g);
   const x = prepareExpense(g, input);
   const id_ = tx(() => {
+    advance?.();
     const r = db.prepare('INSERT INTO expenses(group_id,description,amount,paid_by,from_pool,category,split_type,date,notes,receipt_id,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
       .run(g.id, x.description, x.amount, x.paid_by, x.from_pool ? 1 : 0, x.category, x.split_type, x.date, x.notes, x.receipt_id, user.id);
     for (const s of x.shares) db.prepare('INSERT INTO shares(expense_id,member_id,share) VALUES(?,?,?)').run(r.lastInsertRowid, s.member_id, s.share);
     if (x.draft_id) db.prepare('DELETE FROM expense_drafts WHERE id=? AND user_id=? AND group_id=?').run(x.draft_id, user.id, g.id); // confirming a draft consumes it
     return Number(r.lastInsertRowid);
   });
-  notify(groupUsers(g.id, user.id), 'expense_added', (tr) => ({ title: `${g.name}: ${x.description}`, body: tr.t('{name} added an expense of {amount}', { name: user.display_name, amount: fm(x.amount, g.currency, tr.locale) }), url: `/#/g/${g.id}` }));
+  notify(groupUsers(g.id, advance ? null : user.id), 'expense_added', (tr) => ({ title: `${g.name}: ${x.description}`, body: tr.t('{name} added an expense of {amount}', { name: user.display_name, amount: fm(x.amount, g.currency, tr.locale) }), url: `/#/g/${g.id}` }));
   return { id: id_, version: 1 };
 }
 
@@ -96,11 +97,14 @@ export function deleteExpense(user, expenseId, baseVersion) {
   return { id: e.id };
 }
 
-export function createPoolMove(user, groupId, input) {
+export function createPoolMove(user, groupId, input, advance) {
   const g = loadGroup(groupId); myMember(g.id, user); assertWritable(g);
   if (!g.pool_enabled) throw bad('This group does not use a common fund');
   const x = parse(poolSchema, input); const m = memberIn(g.id, x.member_id);
-  const id_ = Number(db.prepare('INSERT INTO pool_moves(group_id,member_id,kind,amount,date,note,created_by) VALUES(?,?,?,?,?,?,?)').run(g.id, m.id, x.kind, x.amount, x.date, x.note, user.id).lastInsertRowid);
+  const id_ = tx(() => {
+    advance?.();
+    return Number(db.prepare('INSERT INTO pool_moves(group_id,member_id,kind,amount,date,note,created_by) VALUES(?,?,?,?,?,?,?)').run(g.id, m.id, x.kind, x.amount, x.date, x.note, user.id).lastInsertRowid);
+  });
   notify(groupUsers(g.id, user.id), 'pool_move', (tr) => ({ title: g.name, body: x.kind === 'deposit' ? tr.t('{name} adds {amount} to the common fund', { name: m.name, amount: fm(x.amount, g.currency, tr.locale) }) : tr.t('{name} withdraws {amount} from the common fund', { name: m.name, amount: fm(x.amount, g.currency, tr.locale) }), url: `/#/g/${g.id}` }));
   return { id: id_ };
 }
