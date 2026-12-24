@@ -91,7 +91,9 @@ test('the app installs and starts WITHOUT a connection from the Service Worker',
   await ctx.setOffline(true); await page.reload(); await page.waitForSelector('.nav', { timeout: 10000 }); await page.evaluate(() => { location.hash = '#/'; });
   await page.waitForFunction(() => document.querySelector('#netbar') && !document.querySelector('#netbar').hidden);
   await netbarMatches(/Offline/);
-  await page.locator('a.item', { hasText: 'Trip' }).click(); await page.waitForSelector('#list >> text=Dinner'); // saved data
+  await page.locator('a.fund-tile', { hasText: 'Trip' }).click();
+  await page.waitForSelector('#dep');
+  await page.click('[data-tab=expenses]'); await page.waitForSelector('#list >> text=Dinner'); // saved data
   assert.match(await page.locator('main').innerText(), /saved on this device/i);
 });
 
@@ -110,7 +112,9 @@ test('offline: add, edit, delete and use the fund; balances estimated instantly'
   const balance = await page.locator('.balance').innerText();
   await page.click('.nav a[href="#/"]'); await page.waitForSelector('.wallet');
   assert.equal(await page.locator('.balance').innerText(), balance);
-  await page.locator('a.item', { hasText: 'Trip' }).click(); await page.waitForSelector('#list >> text=Taxi');
+  await page.locator('a.fund-tile', { hasText: 'Trip' }).click();
+  await page.waitForSelector('#dep');
+  await page.click('[data-tab=expenses]'); await page.waitForSelector('#list >> text=Taxi');
   await page.click('[data-tab=members]'); await page.click('#ghost'); await page.fill('.modal [name=name]', 'Zoe'); await page.click('.modal button.block');
   await page.waitForSelector('.toast.err'); assert.match(await page.locator('.toast.err').first().innerText(), /needs internet/); await page.keyboard.press('Escape');
   await axe('offline mode with pending changes');
