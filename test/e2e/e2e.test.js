@@ -54,6 +54,27 @@ test('sign-up and creating a group (online)', async () => {
   assert.equal(await page.inputValue('#q'), 'Dinn'); await page.fill('#q', '');
 });
 
+test('quick actions, duplicate cancellation, personal activity and CSV download', async () => {
+  await page.goto(BASE + '/#/');
+  await page.click('#quick-add');
+  await page.click('[data-quick=expense]');
+  await page.fill('#ef [name=description]', 'Dinner');
+  await page.fill('#ef [name=amount]', '60');
+  await page.click('#ef button.grow');
+  await page.waitForSelector('[data-yes]', { timeout: 5000 });
+  await page.keyboard.press('Escape');
+  assert.equal(await page.inputValue('#ef [name=amount]'), '60');
+  assert.equal(await page.isEnabled('#ef button.grow'), true);
+  await page.keyboard.press('Escape');
+  await page.click('[data-tab=summary]');
+  await page.locator('[data-history]').first().click();
+  assert.match(await page.locator('.modal').innerText(), /Dinner/);
+  await page.keyboard.press('Escape');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#csv')]);
+  assert.match(fs.readFileSync(await file.path(), 'utf8'), /Dinner.*60\.00/);
+  await page.click('[data-tab=expenses]');
+});
+
 test('recording a payment: date and method, with the methods of the installation country', async () => {
   const cfg = await (await fetch(`${BASE}/api/config`)).json(); assert.equal(cfg.country, 'US'); // from the browser region (en-US) of the first administrator
   assert.ok(cfg.payment_methods.some((m) => m.id === 'venmo') && cfg.payment_methods.some((m) => m.id === 'zelle'));
@@ -70,7 +91,9 @@ test('the app installs and starts WITHOUT a connection from the Service Worker',
   await ctx.setOffline(true); await page.reload(); await page.waitForSelector('.nav', { timeout: 10000 }); await page.evaluate(() => { location.hash = '#/'; });
   await page.waitForFunction(() => document.querySelector('#netbar') && !document.querySelector('#netbar').hidden);
   await netbarMatches(/Offline/);
-  await page.locator('a.item', { hasText: 'Trip' }).click(); await page.waitForSelector('#list >> text=Dinner'); // saved data
+  await page.locator('a.fund-tile', { hasText: 'Trip' }).click();
+  await page.waitForSelector('#dep');
+  await page.click('[data-tab=expenses]'); await page.waitForSelector('#list >> text=Dinner'); // saved data
   assert.match(await page.locator('main').innerText(), /saved on this device/i);
 });
 
@@ -89,7 +112,9 @@ test('offline: add, edit, delete and use the fund; balances estimated instantly'
   const balance = await page.locator('.balance').innerText();
   await page.click('.nav a[href="#/"]'); await page.waitForSelector('.wallet');
   assert.equal(await page.locator('.balance').innerText(), balance);
-  await page.locator('a.item', { hasText: 'Trip' }).click(); await page.waitForSelector('#list >> text=Taxi');
+  await page.locator('a.fund-tile', { hasText: 'Trip' }).click();
+  await page.waitForSelector('#dep');
+  await page.click('[data-tab=expenses]'); await page.waitForSelector('#list >> text=Taxi');
   await page.click('[data-tab=members]'); await page.click('#ghost'); await page.fill('.modal [name=name]', 'Zoe'); await page.click('.modal button.block');
   await page.waitForSelector('.toast.err'); assert.match(await page.locator('.toast.err').first().innerText(), /needs internet/); await page.keyboard.press('Escape');
   await axe('offline mode with pending changes');

@@ -1,3 +1,4 @@
+import { compareMonth } from '../../shared/insights.js';
 import { db } from '../db/index.js';
 import { computeBalances, summarize } from '../../shared/finance.js';
 import { groupData } from '../services/groups.js';
@@ -37,6 +38,13 @@ export const TOOLS = [
     run: (u, a) => { const { d } = load(u.id, a.group_id); const name = new Map(d.members.map((m) => [m.id, m.name])); const q = a.query?.toLowerCase();
       return d.expenses.filter((e) => (!q || e.description.toLowerCase().includes(q)) && (!a.category || e.category === a.category) && (!a.from || e.date >= a.from) && (!a.to || e.date <= a.to)).slice(0, Math.min(a.limit || 50, 200))
         .map((e) => ({ id: e.id, date: e.date, description: e.description, amount: fmt(e.amount), category: e.category, paid_by: e.from_pool ? 'Common fund' : name.get(e.paid_by), split: e.split_type, shares: e.shares.map((s) => ({ member: name.get(s.member_id), amount: fmt(s.share) })) })); } },
+  { name: 'compare_monthly_spending', description: 'Compare group expenses for YYYY-MM with the preceding calendar month. Excludes transfers and fund contributions.',
+    inputSchema: { ...gid, properties: { ...gid.properties, month: { type: 'string', pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$' } }, required: ['group_id', 'month'] },
+    run: (u, a) => {
+      const { g, d } = load(u.id, a.group_id);
+      const r = compareMonth(d.expenses, a.month);
+      return { ...r, currency: g.currency, total: fmt(r.total), prior: fmt(r.prior), difference: fmt(r.difference) };
+    } },
   { name: 'get_spending_summary', description: 'Spending summary: by category, by month, by who paid and by who consumed.', inputSchema: gid,
     run: (u, a) => { const { g, d } = load(u.id, a.group_id); const s = summarize(d); const f = (r) => r.map((x) => ({ ...x, total: fmt(x.total) })); return { currency: g.currency, by_category: f(s.byCategory), by_month: f(s.byMonth), paid_by: f(s.byPayer), consumed_by: f(s.byConsumer) }; } },
   { name: 'get_pool_activity', description: 'Common-fund movements (deposits and withdrawals) and expenses paid from the fund.', inputSchema: gid,

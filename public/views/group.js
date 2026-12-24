@@ -1,3 +1,5 @@
+import { insights, bindInsights } from './insights.js';
+import { matchExpense } from '/shared/insights.js';
 import { personalReading } from '../receipt-assistant.js';
 import { computeShares, FinanceError } from '/shared/finance.js';
 import { icon, $, $$, esc, state, api, money, signed, parseMoney, fromCents, today, avatar, toast, modal, confirmBox, guard, CAT_ICON, CAT_NAME } from '../ui.js';
@@ -19,7 +21,7 @@ export async function groupView(id, { shell, loading, setRefresh }) {
   if (location.hash.split('?')[0] !== `#/g/${id}`) return;
   const start = new URLSearchParams(location.hash.split('?')[1]).get('start');
   if (start) {
-    gTab = start === 'fund' ? 'fund' : 'expenses';
+    gTab = ['fund', 'deposit'].includes(start) ? 'fund' : start === 'payment' ? 'balances' : 'expenses';
     history.replaceState(null, '', `#/g/${id}`);
   }
   const v = overlay(data, ops.filter((o) => o.group_id === data.group.id || o.group_id === undefined));
@@ -81,7 +83,7 @@ export async function groupView(id, { shell, loading, setRefresh }) {
       <div class="card"><h3>${esc(t('Movements'))}</h3>${v.pool_moves.length ? v.pool_moves.map((p) => `<div class="item static"><div class="grow"><b>${esc(nameOf(p.member_id))}</b> ${esc(p.kind === 'deposit' ? t('deposited') : t('withdrew'))} ${p._pending ? pendingChip() : ''}<div class="muted small">${fmtDate(p.date)}${p.note ? ` · ${esc(p.note)}` : ''}</div></div>
         <span class="amount ${p.kind === 'deposit' ? 'pos' : 'neg'}">${p.kind === 'deposit' ? '+' : '−'}${money(p.amount, cur)}</span><button class="icon" data-del-p="${esc(p.id)}" aria-label="${esc(t('Delete movement'))}">🗑️</button></div>`).join('') : `<p class="muted">${esc(t('No movements.'))}</p>`}</div>`,
     summary: () => { const bars = (rows, label) => { const max = Math.max(1, ...rows.map((r) => r.total)); return rows.length ? rows.map((r) => `<div style="margin:8px 0"><div class="row sb"><span>${label(r)}</span><span class="amount">${money(r.total, cur)}</span></div><div class="bar" aria-hidden="true"><i style="width:${(r.total / max) * 100}%"></i></div></div>`).join('') : `<span class="muted">${esc(t('No data'))}</span>`; };
-      return `<div class="card"><h3>${esc(t('By category'))}</h3>${bars(v.summary.byCategory, (r) => `${CAT_ICON[r.category] || ''} ${esc(catNames[r.category] || r.category)}`)}</div><div class="card"><h3>${esc(t('By month'))}</h3>${bars(v.summary.byMonth, (r) => esc(r.month))}</div>
+      return `${insights(v)}<div class="card"><h3>${esc(t('By category'))}</h3>${bars(v.summary.byCategory, (r) => `${CAT_ICON[r.category] || ''} ${esc(catNames[r.category] || r.category)}`)}</div><div class="card"><h3>${esc(t('By month'))}</h3>${bars(v.summary.byMonth, (r) => esc(r.month))}</div>
         <div class="card"><h3>${esc(t('Who paid'))}</h3>${bars(v.summary.byPayer, (r) => esc(r.pool ? poolName() : r.name))}</div><div class="card"><h3>${esc(t('Who consumed'))}</h3>${bars(v.summary.byConsumer, (r) => esc(r.name))}</div>`; },
     members: () => `<div class="card">${v.members.map((m) => { const can = isAdmin || m.id === data.me; const tag = can ? 'button' : 'div'; return `<${tag} class="item ${can ? '' : 'static'}" ${can ? `data-mem="${m.id}"` : ''}>${avatar(m.name, m.color)}<span class="grow"><b>${esc(m.name)}</b>${m.id === data.me ? ` ${esc(t('(you)'))}` : ''}
         <span class="muted small" style="display:block">${esc(m.role === 'owner' ? t('Owner') : m.role === 'admin' ? t('Administrator') : t('Member'))}${m.user_id ? '' : ` · ${esc(t('no account'))}`}</span></span>${can ? '<span class="muted" aria-hidden="true">⋯</span>' : ''}</${tag}>`; }).join('')}</div>
@@ -107,6 +109,16 @@ export async function groupView(id, { shell, loading, setRefresh }) {
     $(`#tab-${key}`).focus({ preventScroll: true });
   }
   render();
+  if (!g.archived) {
+    if (start === 'deposit') $('#dep')?.click();
+    if (start === 'expense' || start === 'receipt') {
+      $('#add')?.click();
+      if (start === 'receipt') {
+        const receipt = $('#rcpt');
+        if (receipt) { $('#ef').prepend(receipt); $('#radd')?.focus(); }
+      }
+    }
+  }
   function render() {
     shell(g.name, `${stale ? `<div class="card warn" role="status">📴 ${esc(t('Showing data saved on this device. There may be changes from other people you cannot see yet.'))}</div>` : ''}
       ${needReview ? `<button class="block ghost" id="review" style="margin-bottom:12px;border-color:var(--warn);color:var(--warn)">⚠️ ${esc(t('Some changes need your review'))}</button>` : ''}
@@ -126,6 +138,7 @@ export async function groupView(id, { shell, loading, setRefresh }) {
       <div id="tab" role="tabpanel" aria-labelledby="tab-${gTab}">${tabHtml[gTab]()}</div>
       ${g.archived || gTab !== 'expenses' ? '' : `<button class="fab" id="add">${icon('plus')} ${esc(t('Expense'))}</button>`}`, { back: '#/' });
 
+    if (gTab === 'summary') bindInsights(v);
     const active = $('.tabs .on');
     if (active) active.parentElement.scrollLeft += active.getBoundingClientRect().left - active.parentElement.getBoundingClientRect().left - (active.parentElement.clientWidth - active.offsetWidth) / 2;
     $$('[data-tab]').forEach((b) => { b.onclick = () => { selectTab(b.dataset.tab); };
@@ -335,18 +348,28 @@ export function expenseModal(v, meId, e, reload, draft = null, useFund = false) 
       if (tp_ === 'exact') { const s = sel.reduce((a, i) => a + Math.round(vals[i] * 100), 0); hint.textContent = s === total ? t('Sum: {sum} of {total}', { sum: money(s, cur), total: money(total, cur) }) : t('Sum: {sum} of {total} · {missing} missing', { sum: money(s, cur), total: money(total, cur), missing: money(total - s, cur) }); hint.className = `small ${s === total ? 'pos' : 'neg'}`; }
     };
     f.addEventListener('input', sync); f.addEventListener('change', sync); sync();
+    let saving = false;
     f.onsubmit = async (ev) => {
-      ev.preventDefault(); $('#eerr', b).textContent = '';
+      ev.preventDefault();
+      if (saving) return;
+      saving = true;
+      $('button.grow', f).disabled = true;
+      $('#eerr', b).textContent = '';
       try {
         const st = f.split_type.value; if (!f.description.value.trim()) throw new Error(t('Add a description'));
         const parts = readParts(st);
         computeShares(st, parseMoney(f.amount.value), parts);
         const payload = { description: f.description.value.trim(), amount: parseMoney(f.amount.value), date: f.date.value, category: f.category.value, notes: f.notes.value, split_type: st, parts, from_pool: f.payer.value === 'pool', paid_by: f.payer.value === 'pool' ? null : Number(f.payer.value),
           receipt_id: receipt.id ?? null, ...(draft ? { draft_id: draft.id } : {}) };
+        if (!editing && matchExpense(v.expenses, payload)) {
+          const message = t('Possible duplicate. Save another expense?') + ' ' + payload.description + ' · ' + money(payload.amount, cur) + ' · ' + fmtDate(payload.date);
+          if (!await confirmBox(message) || !f.isConnected) return;
+        }
         const pendingBlob = receipt.blob && !receipt.id ? receipt.blob : null; // captured offline (or never uploaded): queued with the expense
         const r = await mutate(editing ? { type: 'expense.update', group_id: g.id, target_id: e.id, base_version: typeof e.id === 'number' ? e.version : undefined, payload } : { type: 'expense.create', group_id: g.id, payload }, pendingBlob);
         close(); toast(r.state === 'queued' ? t('Saved on this device · it will sync when you are back online') : r.state === 'conflict' ? t('There is a conflict to review') : t('Saved')); reload();
       } catch (err) { $('#eerr', b).textContent = t(err.message); $('#eerr', b).scrollIntoView({ block: 'nearest' }); }
+      finally { saving = false; $('button.grow', f).disabled = false; }
     };
     $('#del', b)?.addEventListener('click', guard(async () => { if (await confirmBox(t('Delete this expense?'))) { const r = await mutate({ type: 'expense.delete', group_id: g.id, target_id: e.id, base_version: typeof e.id === 'number' ? e.version : undefined }); close(); toast(r.state === 'queued' ? t('It will be deleted when you are back online') : t('Deleted')); reload(); } }));
     $('#ddel', b)?.addEventListener('click', guard(async () => { await api('DELETE', `/api/drafts/${draft.id}`); close(); reload(); }));
