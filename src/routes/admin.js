@@ -6,7 +6,9 @@ import { paymentConfig } from '../services/ledger.js';
 import { aiConfig, assertSafeUrl } from '../services/ai.js';
 import { bad, notFound } from '../lib/errors.js';
 import { parse, z, text } from '../lib/validate.js';
-import { requireAdmin, validatePassword, setPassword, registrationOpen } from '../services/auth.js';
+import { requireAdmin, validatePassword, setPassword, registrationOpen, throttle } from '../services/auth.js';
+import { mailConfig, send } from '../services/channels.js';
+import { translatorFor } from '../lib/i18n.js';
 import { loadGroup, groupData } from '../services/groups.js';
 import { enabledTypes, NOTIF_TYPES } from '../services/notify.js';
 import { audit } from '../services/audit.js';
@@ -114,6 +116,27 @@ export default async function adminRoutes(app) {
     if (b.api_key) next.api_key_enc = encryptSecret(b.api_key);
     if (next.enabled) { if (!next.model) throw bad('Invalid value'); const base = next.base_url || (next.type === 'anthropic' ? 'https://api.anthropic.com' : ''); if (!base) throw bad('Invalid URL'); await assertSafeUrl(base, !!next.allow_private); }
     setSetting('ai_provider', next); audit('admin.ai.update', { req, user: a, detail: `enabled=${!!next.enabled} type=${next.type}` }); return aiOut();
+  });
+
+  // ---- Email delivery (Resend). The key is write-only: it is encrypted at rest and never returned. ----
+  const mailOut = () => { const { source, from } = mailConfig(); return { source, from }; };
+  const sender = z.string().trim().max(200).refine((v) => !/[\r\n]/.test(v) && z.string().email().safeParse(v.match(/^[^<>]*<([^<>]+)>$/)?.[1] ?? v).success, 'Invalid email');
+  app.get('/api/admin/mail', async (req) => { requireAdmin(req); return mailOut(); });
+  app.put('/api/admin/mail', async (req) => {
+    const a = requireAdmin(req); const b = parse(z.object({ from: sender, api_key: text(500).optional() }), req.body);
+    const api_key_enc = b.api_key ? encryptSecret(b.api_key) : getSetting('mail_provider', null)?.api_key_enc;
+    if (!api_key_enc) throw bad('Invalid value');
+    setSetting('mail_provider', { from: b.from, api_key_enc });
+    audit('admin.mail.update', { req, user: a, detail: `from=${b.from}${b.api_key ? ' key=changed' : ''}` }); return mailOut();
+  });
+  app.delete('/api/admin/mail', async (req) => { const a = requireAdmin(req); setSetting('mail_provider', null); audit('admin.mail.delete', { req, user: a }); return mailOut(); });
+  app.post('/api/admin/mail/test', async (req) => {
+    const a = requireAdmin(req);
+    if (!mailConfig().source) throw bad('Provider not configured');
+    if (!a.email) throw bad('Add your email address in Profile first');
+    throttle(`mail-test|${a.id}`, 5);
+    try { await send('email', a.email, translatorFor(a.locale).t('Email delivery works.')); } catch { throw bad('Delivery failed. Check the address and try again.'); }
+    return { email: a.email };
   });
 
   app.get('/api/admin/audit', async (req) => { requireAdmin(req); return db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 200').all(); });

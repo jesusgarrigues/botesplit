@@ -646,5 +646,12 @@
  "Still waiting for your assistant.": "アシスタントの回答を待っています。",
  "Uploads this photo to the group and lets the selected app read it for 10 minutes. Closing this window ends access.": "写真をグループにアップロードし、選択したアプリに10分間の読み取りを許可します。この画面を閉じるとアクセス権は失効します。",
  "Use these details": "この内容を使う",
- "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "自分のChatGPT、Claudeなどのアプリを使います。写真を共有するかアクセスを許可した場合にのみ、写真が端末の外に送信されます。"
+ "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "自分のChatGPT、Claudeなどのアプリを使います。写真を共有するかアクセスを許可した場合にのみ、写真が端末の外に送信されます。",
+ "Sender address": "送信元アドレス",
+ "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "確認コード、パスワードの再設定、メール通知を Resend 経由で送信します。送信元のドメインは Resend で認証済みである必要があります。",
+ "Send a test email": "テストメールを送信",
+ "Test email sent to {email}": "{email} にテストメールを送信しました",
+ "Add your email address in Profile first": "先にプロフィールでメールアドレスを追加してください",
+ "Email is currently configured on the server. Saving here replaces it.": "メールは現在サーバー側で設定されています。ここで保存すると置き換わります。",
+ "Email delivery works.": "メール送信は正常に動作しています。"
 }

@@ -646,5 +646,12 @@
  "Still waiting for your assistant.": "Still waiting for your assistant.",
  "Uploads this photo to the group and lets the selected app read it for 10 minutes. Closing this window ends access.": "Uploads this photo to the group and lets the selected app read it for 10 minutes. Closing this window ends access.",
  "Use these details": "Use these details",
- "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access."
+ "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.",
+ "Sender address": "Alamat pengirim",
+ "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "Mengirim kode verifikasi, pemulihan kata sandi, dan pemberitahuan email melalui Resend. Domain pengirim harus sudah diverifikasi di sana.",
+ "Send a test email": "Kirim email uji coba",
+ "Test email sent to {email}": "Email uji coba dikirim ke {email}",
+ "Add your email address in Profile first": "Tambahkan dulu alamat email Anda di Profil",
+ "Email is currently configured on the server. Saving here replaces it.": "Email saat ini diatur di server. Menyimpan di sini akan menggantikannya.",
+ "Email delivery works.": "Pengiriman email berfungsi."
 }

@@ -1,15 +1,23 @@
 import { randomInt } from 'node:crypto';
-import { db } from '../db/index.js';
+import { db, getSetting } from '../db/index.js';
 import { bad } from '../lib/errors.js';
-import { sha256, safeEqual } from '../lib/crypto.js';
+import { sha256, safeEqual, decryptSecret } from '../lib/crypto.js';
 import { throttle } from './auth.js';
 import { translatorFor } from '../lib/i18n.js';
 import { config } from '../config.js';
 
 const env = process.env;
+/** Email settings saved by the administrator win; the environment variables remain as a fallback. */
+export function mailConfig() {
+  const saved = getSetting('mail_provider', null);
+  if (saved?.api_key_enc && saved.from) return { source: 'admin', from: saved.from, api_key_enc: saved.api_key_enc };
+  if (env.RESEND_API_KEY && env.MAIL_FROM) return { source: 'env', from: env.MAIL_FROM };
+  return { source: null, from: '' };
+}
+
 export function channelConfig() {
   return {
-    email: !!(env.RESEND_API_KEY && env.MAIL_FROM),
+    email: !!mailConfig().source,
     sms: !!(env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM),
     telegram: !!env.TELEGRAM_BOT_TOKEN,
   };
@@ -20,8 +28,10 @@ export async function send(channel, destination, message) {
   const json = { 'content-type': 'application/json' };
   let r;
   if (channel === 'email') {
-    r = await post('https://api.resend.com/emails', { ...json, authorization: 'Bearer ' + env.RESEND_API_KEY },
-      JSON.stringify({ from: env.MAIL_FROM, to: [destination], subject: 'BoteSplit', text: message }));
+    const mail = mailConfig();
+    const key = mail.api_key_enc ? decryptSecret(mail.api_key_enc) : env.RESEND_API_KEY;
+    r = await post('https://api.resend.com/emails', { ...json, authorization: 'Bearer ' + key },
+      JSON.stringify({ from: mail.from, to: [destination], subject: 'BoteSplit', text: message }));
   } else if (channel === 'sms') {
     const sid = env.TWILIO_ACCOUNT_SID;
     const authorization = 'Basic ' + Buffer.from(sid + ':' + env.TWILIO_AUTH_TOKEN).toString('base64');

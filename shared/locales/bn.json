@@ -652,5 +652,12 @@
  "Still waiting for your assistant.": "Still waiting for your assistant.",
  "Uploads this photo to the group and lets the selected app read it for 10 minutes. Closing this window ends access.": "Uploads this photo to the group and lets the selected app read it for 10 minutes. Closing this window ends access.",
  "Use these details": "Use these details",
- "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access."
+ "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.",
+ "Sender address": "প্রেরকের ঠিকানা",
+ "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "যাচাইকরণ কোড, পাসওয়ার্ড পুনরুদ্ধার ও ইমেল সতর্কতা Resend-এর মাধ্যমে পাঠায়। প্রেরকের ডোমেন সেখানে যাচাই করা থাকতে হবে।",
+ "Send a test email": "পরীক্ষামূলক ইমেল পাঠান",
+ "Test email sent to {email}": "পরীক্ষামূলক ইমেল {email}-এ পাঠানো হয়েছে",
+ "Add your email address in Profile first": "আগে প্রোফাইলে আপনার ইমেল ঠিকানা যোগ করুন",
+ "Email is currently configured on the server. Saving here replaces it.": "ইমেল এখন সার্ভারে কনফিগার করা আছে। এখানে সংরক্ষণ করলে সেটি প্রতিস্থাপিত হবে।",
+ "Email delivery works.": "ইমেল পাঠানো কাজ করছে।"
 }

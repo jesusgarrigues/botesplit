@@ -18,7 +18,7 @@ const check = (dir, externalKey, source) => {
       if (createHash('sha256').update(fs.readFileSync(file)).digest('hex') !== sha256) throw new Error('Invalid receipt ' + id);
     }
     const needsKey = snapshot.prepare("SELECT 1 FROM oidc_providers WHERE client_secret_enc <> ''").get()
-      || JSON.parse(snapshot.prepare("SELECT value FROM settings WHERE key='ai_provider'").get()?.value || '{}').api_key_enc;
+      || snapshot.prepare("SELECT value FROM settings WHERE key IN ('ai_provider','mail_provider')").all().some((s) => JSON.parse(s.value)?.api_key_enc);
     if (!externalKey && (needsKey || fs.existsSync(path.join(source || dir, 'secret.key')))) {
       const key = path.join(dir, 'secret.key');
       if (source) fs.copyFileSync(path.join(source, 'secret.key'), key, fs.constants.COPYFILE_EXCL);

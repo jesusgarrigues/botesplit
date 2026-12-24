@@ -652,5 +652,12 @@
  "Still waiting for your assistant.": "Dein Assistent ist noch nicht fertig.",
  "Uploads this photo to the group and lets the selected app read it for 10 minutes. Closing this window ends access.": "Lädt dieses Foto in die Gruppe hoch und erlaubt der ausgewählten App 10 Minuten lang, es zu lesen. Wenn du dieses Fenster schließt, endet der Zugriff.",
  "Use these details": "Angaben übernehmen",
- "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Nutze dein eigenes ChatGPT, Claude oder eine andere App. Das Foto verlässt dein Gerät nur, wenn du es teilst oder den Zugriff erlaubst."
+ "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Nutze dein eigenes ChatGPT, Claude oder eine andere App. Das Foto verlässt dein Gerät nur, wenn du es teilst oder den Zugriff erlaubst.",
+ "Sender address": "Absenderadresse",
+ "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "Versendet Bestätigungscodes, Passwort-Wiederherstellung und E-Mail-Benachrichtigungen über Resend. Die Domain des Absenders muss dort verifiziert sein.",
+ "Send a test email": "Test-E-Mail senden",
+ "Test email sent to {email}": "Test-E-Mail an {email} gesendet",
+ "Add your email address in Profile first": "Hinterlege zuerst deine E-Mail-Adresse im Profil",
+ "Email is currently configured on the server. Saving here replaces it.": "E-Mail ist derzeit auf dem Server konfiguriert. Speichern ersetzt diese Einstellung.",
+ "Email delivery works.": "Der E-Mail-Versand funktioniert."
 }

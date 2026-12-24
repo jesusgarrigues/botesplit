@@ -12,7 +12,7 @@ export async function adminView({ shell, loading, route }) {
   if (tab === 'overview') data.s = await api('GET', '/api/admin/stats');
   if (tab === 'groups') data.g = await api('GET', '/api/admin/groups');
   if (tab === 'users') data.u = await api('GET', '/api/admin/users');
-  if (tab === 'settings') data.set = await api('GET', '/api/admin/settings');
+  if (tab === 'settings') [data.set, data.mail] = await Promise.all([api('GET', '/api/admin/settings'), api('GET', '/api/admin/mail')]);
   if (tab === 'payments') data.pm = await api('GET', '/api/admin/payment-methods');
   if (tab === 'receipts') [data.ai, data.ocr] = await Promise.all([api('GET', '/api/admin/ai'), api('GET', '/api/ocr/languages')]);
   if (tab === 'audit') data.a = await api('GET', '/api/admin/audit');
@@ -28,7 +28,14 @@ export async function adminView({ shell, loading, route }) {
     <label class="inline"><input type="checkbox" name="password_login_enabled" ${s.password_login_enabled ? 'checked' : ''}> ${esc(t('Allow username and password sign-in'))}</label>
     <label class="inline"><input type="checkbox" name="push_enabled" ${s.push_enabled ? 'checked' : ''}> ${esc(t('Allow push alerts'))}</label>
     <h3 style="margin-top:14px">${esc(t('Alerts available to users'))}</h3><p class="muted small">${esc(t('Those marked “optional” are off by default: they are only sent, and only shown in users’ preferences, if you enable them here.'))}</p>
-    ${s.notifications.map((n) => `<label class="inline"><input type="checkbox" data-nt="${n.type}" ${n.enabled ? 'checked' : ''}> ${esc(t(n.label))} ${n.gated ? `<span class="chip gray">${esc(t('optional'))}</span>` : ''}</label>`).join('')}<p></p><button class="block">${esc(t('Save settings'))}</button></form>`; }
+    ${s.notifications.map((n) => `<label class="inline"><input type="checkbox" data-nt="${n.type}" ${n.enabled ? 'checked' : ''}> ${esc(t(n.label))} ${n.gated ? `<span class="chip gray">${esc(t('optional'))}</span>` : ''}</label>`).join('')}<p></p><button class="block">${esc(t('Save settings'))}</button></form>
+    <form id="mf" class="card"><h3>${esc(t('Email'))}</h3><p class="muted small">${esc(t('Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.'))}</p>
+      ${data.mail.source === 'env' ? `<p class="warn small">${esc(t('Email is currently configured on the server. Saving here replaces it.'))}</p>` : ''}
+      <label for="mfrom">${esc(t('Sender address'))}</label><input id="mfrom" name="from" value="${esc(data.mail.from)}" maxlength="200" required placeholder="BoteSplit <botesplit@example.com>">
+      <label for="mkey">${esc(t('API key'))} ${data.mail.source === 'admin' ? `(${esc(t('leave empty to keep the current one'))})` : ''}</label><input id="mkey" name="api_key" type="password" autocomplete="off" maxlength="500" ${data.mail.source === 'admin' ? '' : 'required'}><p></p>
+      <button class="block">${esc(t('Save'))}</button>
+      ${data.mail.source ? `<p></p><button type="button" class="ghost block" id="mtest">${esc(t('Send a test email'))}</button>` : ''}
+      ${data.mail.source === 'admin' ? `<p></p><button type="button" class="danger block" id="mdel">${esc(t('Remove'))}</button>` : ''}</form>`; }
   if (tab === 'payments') { const pm = data.pm; const custom = new Map(pm.custom.map((c) => [c.id, c.name])); const on = new Set(pm.enabled);
     body = `<div class="card"><h3>${esc(t('Installation country'))}</h3><p class="muted small">${esc(t('By default, payments can be recorded with cash, bank transfer and the apps used in this country. You can enable more or add your own.'))}</p>
       <select id="country" aria-label="${esc(t('Installation country'))}"><option value="">${esc(t('Not set (generic methods)'))}</option>${COUNTRIES.map((c) => ({ c, n: countryName(c) })).sort((a, b) => a.n.localeCompare(b.n)).map(({ c, n }) => `<option value="${c}" ${pm.country === c ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
@@ -72,6 +79,11 @@ export async function adminView({ shell, loading, route }) {
   $('#sf')?.addEventListener('submit', guard(async (e) => { e.preventDefault(); const f = new FormData(e.target);
     await api('PUT', '/api/admin/settings', { app_name: f.get('app_name'), registration_enabled: f.has('registration_enabled'), password_login_enabled: f.has('password_login_enabled'), push_enabled: f.has('push_enabled'),
       notifications: $$('[data-nt]').map((c) => ({ type: c.dataset.nt, enabled: c.checked })) }); toast(t('Settings saved')); route(); }));
+
+  $('#mf')?.addEventListener('submit', guard(async (e) => { e.preventDefault(); const f = new FormData(e.target);
+    await api('PUT', '/api/admin/mail', { from: f.get('from'), ...(f.get('api_key') ? { api_key: f.get('api_key') } : {}) }); state.config = null; toast(t('Settings saved')); route(); }));
+  $('#mtest')?.addEventListener('click', guard(async () => { const r = await api('POST', '/api/admin/mail/test'); toast(t('Test email sent to {email}', { email: r.email })); }));
+  $('#mdel')?.addEventListener('click', guard(async () => { if (await confirmBox(t('Remove') + ' · ' + t('Email') + '?')) { await api('DELETE', '/api/admin/mail'); state.config = null; route(); } }));
 
   if (tab === 'payments') {
     let custom = [...data.pm.custom];

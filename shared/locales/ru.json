@@ -664,5 +664,12 @@
  "Still waiting for your assistant.": "Still waiting for your assistant.",
  "Uploads this photo to the group and lets the selected app read it for 10 minutes. Closing this window ends access.": "Uploads this photo to the group and lets the selected app read it for 10 minutes. Closing this window ends access.",
  "Use these details": "Use these details",
- "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access."
+ "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.",
+ "Sender address": "Адрес отправителя",
+ "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "Отправляет через Resend коды подтверждения, письма для восстановления пароля и уведомления. Домен отправителя должен быть там подтверждён.",
+ "Send a test email": "Отправить тестовое письмо",
+ "Test email sent to {email}": "Тестовое письмо отправлено на {email}",
+ "Add your email address in Profile first": "Сначала добавьте свой адрес эл. почты в профиле",
+ "Email is currently configured on the server. Saving here replaces it.": "Сейчас почта настроена на сервере. Сохранённые здесь настройки заменят их.",
+ "Email delivery works.": "Отправка почты работает."
 }

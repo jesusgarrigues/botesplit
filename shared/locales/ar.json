@@ -676,5 +676,12 @@
  "Still waiting for your assistant.": "ما زلنا ننتظر ردّ المساعد.",
  "Uploads this photo to the group and lets the selected app read it for 10 minutes. Closing this window ends access.": "ستُرفع الصورة إلى المجموعة وسيُسمح للتطبيق المحدد بقراءتها لمدة 10 دقائق. ينتهي الوصول عند إغلاق هذه النافذة.",
  "Use these details": "استخدام هذه التفاصيل",
- "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "استخدم حسابك في ChatGPT أو Claude أو تطبيق آخر. لا تغادر الصورة جهازك إلا إذا شاركتها أو سمحت بالوصول إليها."
+ "Use your own ChatGPT, Claude or another app. The photo leaves your device only when you share it or allow access.": "استخدم حسابك في ChatGPT أو Claude أو تطبيق آخر. لا تغادر الصورة جهازك إلا إذا شاركتها أو سمحت بالوصول إليها.",
+ "Sender address": "عنوان المرسل",
+ "Sends verification codes, password recovery and email alerts through Resend. The sender’s domain must be verified there.": "يرسل رموز التحقق ورسائل استعادة كلمة المرور والتنبيهات بالبريد عبر Resend. يجب أن يكون نطاق المرسل موثّقًا هناك.",
+ "Send a test email": "إرسال رسالة تجريبية",
+ "Test email sent to {email}": "أُرسلت رسالة تجريبية إلى {email}",
+ "Add your email address in Profile first": "أضف أولًا بريدك الإلكتروني في الملف الشخصي",
+ "Email is currently configured on the server. Saving here replaces it.": "البريد مُعدّ حاليًا على الخادم. الحفظ هنا يحل محله.",
+ "Email delivery works.": "إرسال البريد يعمل."
 }
