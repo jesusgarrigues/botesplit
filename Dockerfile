@@ -2,7 +2,7 @@
 # The dependency stage is pure JavaScript (no native modules) and the OCR assets are platform-independent,
 # so it runs on the build machine's native architecture instead of being emulated for each target.
 FROM --platform=$BUILDPLATFORM node:22-alpine AS deps
-ARG OCR_LANGS="eng spa fra deu ita por nld pol tur ind vie cat glg rus ukr"
+ARG OCR_LANGS="eng spa fra deu ita por nld pol tur ind vie cat glg rus ukr chi_sim ara jpn kor hin ben tha fas urd"
 WORKDIR /app
 COPY package.json package-lock.json ./
 # Full install (the OCR engine and language models are build-time assets), vendor them into public/vendor, then keep only runtime dependencies.

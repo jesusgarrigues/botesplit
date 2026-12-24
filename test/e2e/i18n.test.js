@@ -107,3 +107,55 @@ test('online sign-in does not wait for IndexedDB to open', async () => {
     assert.equal(await page.locator('.boot').count(), 0);
   } finally { await ctx.close(); }
 });
+
+test('Simplified Chinese receipt recognises the discounted amount and date online and offline', async () => {
+  const { ctx, page } = await open('zh-CN');
+  try {
+    await page.goto(BASE);
+    await page.fill('[name=username]', 'ana');
+    await page.fill('[name=password]', PW);
+    await page.click('#f button');
+    await page.waitForSelector('.nav');
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await page.reload();
+    await page.waitForSelector('.nav');
+    const photo = fs.readFileSync('test/e2e/fixtures/zh.png').toString('base64');
+    for (const offline of [false, true]) {
+      await ctx.setOffline(offline);
+      const result = await page.evaluate(async encoded => {
+        const { readLocally } = await import('/receipts.js');
+        const { getLocale, t } = await import('/i18n.js');
+        const image = new Blob([Uint8Array.from(atob(encoded), c => c.charCodeAt(0))], { type: 'image/png' });
+        const { amount, date } = await readLocally(image);
+        return [getLocale(), t('My AI'), amount, date];
+      }, photo);
+      assert.deepEqual(result, ['zh', '我的 AI', 9950, '2025-03-08']);
+    }
+  } finally { await ctx.close(); }
+});
+
+test('reviewed translations fit the mobile group and fund dialog in both directions', async () => {
+  const { ctx, page } = await open('en');
+  try {
+    await page.goto(BASE);
+    await page.waitForSelector('#f');
+    for (const code of ['de', 'pl', 'ko', 'zh', 'ar', 'ja']) {
+      const expected = JSON.parse(fs.readFileSync('shared/locales/' + code + '.json', 'utf8'));
+      await page.evaluate(async lang => {
+        const { setLocale } = await import('/i18n.js');
+        const { state } = await import('/ui.js');
+        const { newGroupModal } = await import('/views/newgroup.js');
+        await setLocale(lang);
+        state.user = { currency: 'EUR' };
+        newGroupModal({});
+      }, code);
+      const dialog = page.locator('[role=dialog]');
+      assert.equal(await dialog.locator('button.block').innerText(), expected['Create fund'], code);
+      assert.equal(await dialog.locator('.choices b').last().innerText(), expected['Common fund'], code);
+      assert.equal((await attrs(page)).dir, code === 'ar' ? 'rtl' : 'ltr');
+      assert.deepEqual(await dialog.evaluate(el => [...el.querySelectorAll('.mbody, .choices, .choices label, .choices b, button.block')]
+        .filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 1).map(n => n.className)), [], code);
+      await page.keyboard.press('Escape');
+    }
+  } finally { await ctx.close(); }
+});

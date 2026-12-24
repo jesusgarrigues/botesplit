@@ -46,9 +46,17 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
     for (const code of SUPPORTED.filter((c) => c !== 'en')) {
       let cat; try { cat = JSON.parse(fs.readFileSync(path.join(localesDir, `${code}.json`), 'utf8')); } catch { console.log(`${code}: file missing`); bad++; continue; }
       const miss = Object.keys(en).filter((k) => !(k in cat)); const extra = Object.keys(cat).filter((k) => !(k in en));
-      const ph = Object.keys(en).filter((k) => k in cat && typeof en[k] === 'string' && typeof cat[k] === 'string' && placeholders(en[k]) !== placeholders(cat[k]));
-      const plBad = Object.keys(en).filter((k) => typeof en[k] === 'object' && k in cat && (typeof cat[k] !== 'object' || !cat[k].other));
-      if (miss.length || extra.length || ph.length || plBad.length) { bad++; console.log(`${code}: missing ${miss.length}, extra ${extra.length}, placeholder mismatches ${ph.length}, bad plurals ${plBad.length}`, miss.slice(0, 3), ph.slice(0, 3)); }
+      const valid = (source, value) => typeof value === 'string' && value.trim()
+        && placeholders(source) === placeholders(value)
+        && (source.match(/<code>.*?<\/code>/g) || []).sort().join() === (value.match(/<code>.*?<\/code>/g) || []).sort().join();
+      const ph = Object.keys(en).filter(k => k in cat && typeof en[k] === 'string' && !valid(en[k], cat[k]));
+      const plBad = Object.keys(en).filter(k => {
+        if (typeof en[k] !== 'object' || !(k in cat)) return false;
+        const forms = cat[k];
+        return !forms?.other || Object.entries(forms).some(([form, text]) =>
+          !['zero', 'one', 'two', 'few', 'many', 'other'].includes(form) || !valid(en[k].other, text));
+      });
+      if (miss.length || extra.length || ph.length || plBad.length) { bad++; console.log(`${code}: missing ${miss.length}, extra ${extra.length}, invalid translations ${ph.length}, bad plurals ${plBad.length}`, miss.slice(0, 3), ph.slice(0, 3), plBad.slice(0, 3)); }
     }
     console.log(bad ? 'FAILED' : 'all locales complete'); process.exit(bad ? 1 : 0);
   }

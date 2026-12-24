@@ -3,9 +3,9 @@
 
 const TOTAL_WORDS = ['grand total', 'total', 'totale', 'totaal', 'total a pagar', 'a pagar', 'importe', 'to pay', 'amount due', 'balance due', 'sum', 'suma', 'summe', 'gesamt', 'gesamtbetrag', 'zu zahlen',
   'à payer', 'a payer', 'montant', 'da pagare', 'importo', 'te betalen', 'razem', 'do zapłaty', 'do zaplaty', 'toplam', 'genel toplam', 'ödenecek', 'jumlah', 'total bayar', 'tổng', 'tổng cộng', 'thanh toán',
-  'итого', 'к оплате', 'всего', 'всього', 'разом', 'до сплати', 'المجموع', 'الإجمالي', 'الاجمالي', '合計', '合计', '総計', '合計金額', 'お会計', '총액', '합계', '결제금액', 'รวม', 'ยอดรวม', 'कुल', 'মোট', 'مجموع', 'کل', 'total amount', 'montante', 'a pagar total'];
-const SKIP_LINE = /(sub-?\s?total|subtotale|tax|iva|vat|mwst|tva|btw|igic|cambio|change|vuelto|efectivo|cash|tendered|entregado|rendu|resto|rest|pagado|paid|descuento|discount|propina|tip)/i;
-const MERCHANT_SKIP = /(ticket|factura|invoice|receipt|recibo|rechnung|ricevuta|tel\b|tlf|www\.|http|cif|nif|vat\s?no|n[ºo°]\s?\d|fecha|date|hora|time|caja|mesa|table)/i;
+  'итого', 'к оплате', 'всего', 'всього', 'разом', 'до сплати', 'المجموع', 'الإجمالي', 'الاجمالي', '合計', '合计', '应付', '实付', '总计', '総計', '合計金額', 'お会計', '총액', '합계', '결제금액', 'รวม', 'ยอดรวม', 'कुल', 'মোট', 'مجموع', 'کل', 'total amount', 'montante', 'a pagar total'];
+const SKIP_LINE = /(小计|找零|现金收款|优惠|折扣|税额|发票号码|sub-?\s?total|subtotale|tax|iva|vat|mwst|tva|btw|igic|cambio|change|vuelto|efectivo|cash|tendered|entregado|rendu|resto|rest|pagado|paid|descuento|discount|propina|tip)/i;
+const MERCHANT_SKIP = /(日\s*期|电话|收银|单号|ticket|factura|invoice|receipt|recibo|rechnung|ricevuta|tel\b|tlf|www\.|http|cif|nif|vat\s?no|n[ºo°]\s?\d|fecha|date|hora|time|caja|mesa|table)/i;
 
 /** "1.234,56" · "1,234.56" · "12,50" · "12.5" · "€ 3" → minor units (cents), or null. */
 export function parseAmount(raw) {
@@ -39,20 +39,28 @@ export function parseDate(text, { preferMDY = false, now = new Date() } = {}) {
     if (a > 12) { d = a; mo = b; } else if (b > 12) { d = b; mo = a; } else if (preferMDY) { mo = a; d = b; }
     if (ok(y, mo, d)) return iso(y, mo, d);
   }
-  m = text.match(/(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日/); if (m && ok(+m[1], +m[2], +m[3])) return iso(+m[1], +m[2], +m[3]);
+  m = text.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/); if (m && ok(+m[1], +m[2], +m[3])) return iso(+m[1], +m[2], +m[3]);
   return null;
 }
 
 export function parseReceiptText(text, opts = {}) {
-  const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  // Local digits and full-width punctuation are common on printed receipts.
+  const digits = ['٠', '۰', '०', '০', '๐'];
+  const normalized = String(text || '').normalize('NFKC')
+    .replace(/[٠-٩۰-۹०-९০-৯๐-๙]/g, c => String(c.charCodeAt(0) - digits.find(d => c >= d && c.charCodeAt(0) < d.charCodeAt(0) + 10).charCodeAt(0)))
+    .replace(/٫/g, '.').replace(/٬/g, ',')
+    .replace(/([合总实应找小])[^\S\n\r]+([计付零])/g, '$1$2');
+  const lines = normalized.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   // 1) Total: the largest amount on a "total" line (ignoring subtotal/tax/change lines); otherwise the largest plausible amount.
   let amount = null;
+  const finalAmounts = lines.filter(l => /实付|应付/.test(l) && !SKIP_LINE.test(l)).flatMap(amountsIn);
   const totals = lines.filter((l) => hasTotalWord(l) && !SKIP_LINE.test(l)).flatMap(amountsIn);
-  if (totals.length) amount = Math.max(...totals);
+  if (finalAmounts.length) amount = finalAmounts.at(-1);
+  else if (totals.length) amount = Math.max(...totals);
   else { const all = lines.filter((l) => !SKIP_LINE.test(l)).flatMap(amountsIn); if (all.length) amount = Math.max(...all); }
   // 2) Date
-  const date = parseDate(String(text || ''), opts);
+  const date = parseDate(normalized, opts);
   // 3) Merchant: first meaningful text line
-  const merchant = lines.find((l) => /\p{L}{3,}/u.test(l) && !MERCHANT_SKIP.test(l) && amountsIn(l).length === 0 && l.length <= 60) || null;
+  const merchant = lines.find((l) => /\p{L}{3,}|\p{Script=Han}{2,}/u.test(l) && !MERCHANT_SKIP.test(l) && amountsIn(l).length === 0 && l.length <= 60) || null;
   return { merchant: merchant ? merchant.replace(/\s{2,}/g, ' ') : null, date, amount };
 }

@@ -68,9 +68,15 @@ The image is published on **Docker Hub** (`jesusgarrigues/botesplit`) and **GHCR
 Everything lives in a SQLite database and a `receipts/` folder in the `/data` volume (plus `secret.key` if you don't set `BOTESPLIT_SECRET_KEY`: **keep it with the backup**).
 
 ```bash
-docker compose exec botesplit node -e "const {DatabaseSync}=require('node:sqlite');new DatabaseSync('/data/botesplit.db').exec(\"VACUUM INTO '/data/backup.db'\")"
-docker compose cp botesplit:/data/backup.db ./botesplit-$(date +%F).db     # and copy the receipts/ folder too
+stamp=botesplit-$(date +%Y%m%d-%H%M%S)
+docker compose exec botesplit node src/backup.js create "/data/$stamp" &&
+docker compose cp "botesplit:/data/$stamp" "./$stamp" &&
+node src/backup.js verify "./$stamp"
 ```
+
+The last check runs on the host with Node 22.13+ from this repository. Creation also verifies SQLite integrity, foreign keys and each receipt against its stored SHA-256. The command refuses an existing destination. Allow space for a full copy. Move the verified copy to encrypted storage and remove the staging directory from the volume after verification. The copy contains private data and may include the local secret key. Keep an externally configured key separately.
+
+To restore, stop the service and copy the verified database, receipts and local key (if present) to a **fresh** volume owned by the container user. Configure the original external key if used. Start with the same image version and check sign-in and receipt access before switching traffic. Keep the original volume for rollback.
 
 Upgrade with `docker compose pull && docker compose up -d`. Database migrations run on their own, transactionally.
 

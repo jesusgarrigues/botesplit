@@ -7,7 +7,7 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const out = path.join(root, 'public', 'vendor', 'tesseract');
 const nm = path.join(root, 'node_modules');
-const langs = (process.env.OCR_LANGS || 'eng spa fra deu ita por nld pol tur ind vie cat glg rus ukr').split(/\s+/).filter(Boolean);
+const langs = (process.env.OCR_LANGS || 'eng spa fra deu ita por nld pol tur ind vie cat glg rus ukr chi_sim ara jpn kor hin ben tha fas urd').split(/\s+/).filter(Boolean);
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'core'), { recursive: true }); fs.mkdirSync(path.join(out, 'lang'), { recursive: true });
 fs.copyFileSync(path.join(nm, 'tesseract.js/dist/tesseract.min.js'), path.join(out, 'tesseract.min.js'));
