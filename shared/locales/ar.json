@@ -1,4 +1,10 @@
 {
+ "Request payment": "طلب الدفع",
+ "Only group members can open this link.": "يمكن لأعضاء المجموعة فقط فتح هذا الرابط.",
+ "Receipt unconfirmed": "لم يتم تأكيد الاستلام",
+ "Received": "تم الاستلام",
+ "Download acknowledgment": "تنزيل إثبات الاستلام",
+ "Weekly reminder of money owed to you": "تذكير أسبوعي بالمبالغ المستحقة لك",
  "Near budget limit": "شارفت الميزانية على النفاد",
  "Fund forecast": "رصيد الصندوق المتوقع",
  "Unusual expenses": "نفقات غير معتادة",

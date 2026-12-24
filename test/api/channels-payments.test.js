@@ -78,4 +78,21 @@ test('partial forgiveness, advances and gifts are authorized, bounded, and do no
   assert.equal(b.members.find((m) => m.id === payer).sent, 1500);
   assert.equal(d.settlements.filter((s) => s.kind === 'forgive').every((s) => !s.parts.length), true);
   assert.equal((await sync(ana, action('gift', 10))).http, 400);
+  const confirm = (client, id) => client.post('/api/groups/' + g + '/payments/' + id + '/confirm', {});
+  const gift = d.settlements.find(s => s.kind === 'gift');
+  assert.equal((await confirm(ana, gift.id)).status, 403);
+  assert.equal((await confirm(marta, waiver.id)).status, 403);
+  assert.equal((await confirm(marta, gift.id)).status, 200);
+  const current = async () => (await data(marta)).settlements.find(s => s.id === gift.id).received_at;
+  const stamp = await current();
+  assert.ok(stamp);
+  assert.equal((await confirm(marta, gift.id)).status, 200);
+  assert.equal(await current(), stamp);
+  assert.deepEqual(computeBalances(await data(marta)).suggestions, b.suggestions);
+  const pay = () => sync(luis, op('settlement.create', { group_id: g, payload: {
+    from_member: debtor, to_member: payer, date, amount: 400, expected_debt: 1000, method: 'cash',
+  } }));
+  assert.equal((await pay()).status, 'ok');
+  assert.equal((await pay()).http, 400);
+  assert.equal(computeBalances(await data(luis)).suggestions[0].amount, 600);
 });

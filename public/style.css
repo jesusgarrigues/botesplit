@@ -290,3 +290,16 @@ button.budget-link{display:block;width:100%;background:var(--card);color:var(--t
 .month-chart [aria-pressed=true] i{opacity:1}
 .personal-month{background:var(--pri-t);padding:13px;border-radius:12px;font-size:.9rem;line-height:1.55}
 .outliers,.fund-outlook .row{margin-top:12px;font-size:.9rem;overflow-wrap:anywhere}
+.settle-row.my-transfer{background:var(--pri-t);padding:16px;border:0;border-radius:16px;margin-block:12px}
+.settle-row.requested{outline:2px solid var(--pri)}
+.my-transfer .row{flex-wrap:wrap}
+.my-transfer button.sm{flex-basis:40%}
+.my-transfer .amount{font-variant-numeric:tabular-nums;color:var(--pri-d)}
+.payment-entry{border-bottom:1px solid var(--line)}
+.payment-entry .item{border:0}
+.payment-status{font-size:.82rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:12px}
+.payment-status button{min-height:44px}
+.debt-preview,.pay-request{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--pri-t);margin-block:12px;overflow-wrap:anywhere}
+.debt-preview progress{width:100%;height:10px;accent-color:var(--pri)}
+.pay-request{text-align:center}
+.pay-request img{width:min(100%,240px);margin:auto;border-radius:12px;image-rendering:pixelated}

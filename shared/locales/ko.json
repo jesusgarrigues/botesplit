@@ -1,4 +1,10 @@
 {
+ "Request payment": "결제 요청",
+ "Only group members can open this link.": "그룹 구성원만 이 링크를 열 수 있습니다.",
+ "Receipt unconfirmed": "수령 미확인",
+ "Received": "수령 완료",
+ "Download acknowledgment": "수령 확인서 다운로드",
+ "Weekly reminder of money owed to you": "받을 금액 주간 알림",
  "Near budget limit": "예산 한도 임박",
  "Fund forecast": "공동 자금 예상 잔액",
  "Unusual expenses": "이례적인 지출",

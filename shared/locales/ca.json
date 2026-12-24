@@ -1,4 +1,10 @@
 {
+ "Request payment": "Sol·licita el pagament",
+ "Only group members can open this link.": "Només els membres del grup poden obrir aquest enllaç.",
+ "Receipt unconfirmed": "Recepció pendent de confirmar",
+ "Received": "Rebut",
+ "Download acknowledgment": "Descarrega el justificant",
+ "Weekly reminder of money owed to you": "Recordatori setmanal de cobraments pendents",
  "Near budget limit": "Pressupost gairebé esgotat",
  "Fund forecast": "Saldo previst del fons",
  "Unusual expenses": "Despeses inusuals",

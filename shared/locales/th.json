@@ -1,4 +1,10 @@
 {
+ "Request payment": "ขอรับเงิน",
+ "Only group members can open this link.": "เฉพาะสมาชิกกลุ่มเท่านั้นที่เปิดลิงก์นี้ได้",
+ "Receipt unconfirmed": "ยังไม่ยืนยันการรับเงิน",
+ "Received": "ได้รับแล้ว",
+ "Download acknowledgment": "ดาวน์โหลดหลักฐานการรับเงิน",
+ "Weekly reminder of money owed to you": "เตือนยอดเงินที่ต้องได้รับทุกสัปดาห์",
  "Near budget limit": "งบประมาณใกล้หมด",
  "Fund forecast": "ยอดเงินกองกลางที่คาดไว้",
  "Unusual expenses": "ค่าใช้จ่ายผิดปกติ",

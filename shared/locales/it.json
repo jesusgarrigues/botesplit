@@ -1,4 +1,10 @@
 {
+ "Request payment": "Richiedi pagamento",
+ "Only group members can open this link.": "Solo i membri del gruppo possono aprire questo link.",
+ "Receipt unconfirmed": "Ricezione da confermare",
+ "Received": "Ricevuto",
+ "Download acknowledgment": "Scarica ricevuta",
+ "Weekly reminder of money owed to you": "Promemoria settimanale dei crediti",
  "Near budget limit": "Budget quasi esaurito",
  "Fund forecast": "Saldo previsto del fondo",
  "Unusual expenses": "Spese insolite",

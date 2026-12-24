@@ -1,4 +1,10 @@
 {
+ "Request payment": "পেমেন্টের অনুরোধ",
+ "Only group members can open this link.": "শুধু গ্রুপের সদস্যরা এই লিঙ্ক খুলতে পারবেন।",
+ "Receipt unconfirmed": "প্রাপ্তি নিশ্চিত হয়নি",
+ "Received": "পেয়েছি",
+ "Download acknowledgment": "প্রাপ্তিস্বীকার ডাউনলোড করুন",
+ "Weekly reminder of money owed to you": "পাওনা টাকার সাপ্তাহিক অনুস্মারক",
  "Near budget limit": "বাজেট প্রায় শেষ",
  "Fund forecast": "তহবিলের সম্ভাব্য স্থিতি",
  "Unusual expenses": "অস্বাভাবিক খরচ",

@@ -44,3 +44,13 @@ A suggested transfer can be recorded in full or in part. The app records money a
 - **Forgiveness** reduces the creditor's claim and the debtor's debt equally. It creates no cash movement and contributes nothing to spending.
 
 Only the actual payer can record a gift or advance. Only the creditor can waive a debt. The server validates the current individual transfer amount on each new operation, including offline sync. Only the author can reverse these special entries. Household and community totals continue to use individual group balances. Fund deposits and withdrawals remain separate.
+
+## Group payments
+
+In Balances, select a suggested payment and enter the amount actually paid. The preview shows what remains on that transfer. Recording it immediately adjusts group balances. Suggestions can change after any payment. For up to 15 nonzero balances (including the fund or grouped households), the planner minimizes transfer count exactly. Larger groups use a largest-first approximation to bound work on phones.
+
+A creditor can share a link or locally generated QR. This is a link to the current plan, never an invitation or a payment authorization. Only existing members can open the group. Participants see the current matching transfer highlighted. Check the latest amount before paying. No money moves in BoteSplit.
+
+Only the recipient can acknowledge a synced payment online. This timestamps the record without changing balances again. The downloadable text acknowledgment is a group record, not a bank statement. Forgiveness has no receipt. Deleting a payment also removes its acknowledgment from the app.
+
+Admins can enable weekly collection reminders separately from debt reminders. Members can then manage these alerts in their notification preferences. On Mondays after 08:00 UTC, the server checks positive net balances in active groups. No reminders are sent to people without accounts.

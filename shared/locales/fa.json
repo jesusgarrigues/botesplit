@@ -1,4 +1,10 @@
 {
+ "Request payment": "درخواست پرداخت",
+ "Only group members can open this link.": "فقط اعضای گروه می‌توانند این پیوند را باز کنند.",
+ "Receipt unconfirmed": "دریافت تأیید نشده",
+ "Received": "دریافت شد",
+ "Download acknowledgment": "دانلود تأییدیه",
+ "Weekly reminder of money owed to you": "یادآوری هفتگی مطالبات شما",
  "Near budget limit": "بودجه رو به پایان است",
  "Fund forecast": "موجودی پیش‌بینی‌شده صندوق",
  "Unusual expenses": "هزینه‌های غیرعادی",
