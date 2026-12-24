@@ -133,3 +133,29 @@ test('Simplified Chinese receipt recognises the discounted amount and date onlin
     }
   } finally { await ctx.close(); }
 });
+
+test('reviewed translations fit the mobile group and fund dialog in both directions', async () => {
+  const { ctx, page } = await open('en');
+  try {
+    await page.goto(BASE);
+    await page.waitForSelector('#f');
+    for (const code of ['de', 'pl', 'ko', 'zh', 'ar', 'ja']) {
+      const expected = JSON.parse(fs.readFileSync('shared/locales/' + code + '.json', 'utf8'));
+      await page.evaluate(async lang => {
+        const { setLocale } = await import('/i18n.js');
+        const { state } = await import('/ui.js');
+        const { newGroupModal } = await import('/views/newgroup.js');
+        await setLocale(lang);
+        state.user = { currency: 'EUR' };
+        newGroupModal({});
+      }, code);
+      const dialog = page.locator('[role=dialog]');
+      assert.equal(await dialog.locator('button.block').innerText(), expected['Create fund'], code);
+      assert.equal(await dialog.locator('.choices b').last().innerText(), expected['Common fund'], code);
+      assert.equal((await attrs(page)).dir, code === 'ar' ? 'rtl' : 'ltr');
+      assert.deepEqual(await dialog.evaluate(el => [...el.querySelectorAll('.mbody, .choices, .choices label, .choices b, button.block')]
+        .filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 1).map(n => n.className)), [], code);
+      await page.keyboard.press('Escape');
+    }
+  } finally { await ctx.close(); }
+});
