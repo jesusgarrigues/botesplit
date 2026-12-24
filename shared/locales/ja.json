@@ -1,4 +1,8 @@
 {
+ "Near budget limit": "予算の上限間近",
+ "Fund forecast": "共通資金の予想残高",
+ "Unusual expenses": "通常より高い支出",
+ "At least 3× the category median over the previous five months.": "過去5か月間の同じカテゴリの中央値の3倍以上。",
  "“Read it here” works on this device: the image is not sent anywhere.": "「ここで読み取る」はこの端末で動作します。画像はどこにも送信されません。",
  "(optional)": "（任意）",
  "(you)": "（あなた）",

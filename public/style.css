@@ -230,12 +230,10 @@ button[hidden]{display:none}
 .action-grid button[hidden]{display:none}
 .action-grid span{font-size:1.55rem}
 .trends select{margin-block:10px}
-.trends .bar{margin:6px 0 16px}
-.trends .bar:nth-of-type(4) i{opacity:.55}
 .history-entry{display:grid;gap:4px;padding-block:12px;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .history-entry small{color:var(--muted)}
 @media(prefers-reduced-motion:no-preference){
- .action-grid button,.trends .bar i{transition:transform .16s ease}
+ .action-grid button{transition:transform .16s ease}
  .action-grid button:active{transform:scale(.97)}
 }
 .group-tile{display:block;color:inherit;overflow-wrap:anywhere;transition:box-shadow .16s ease}
@@ -280,3 +278,15 @@ button.budget-link{display:block;width:100%;background:var(--card);color:var(--t
 .plan-buttons button{min-height:44px}
 #split-preview{white-space:pre-line;overflow-wrap:anywhere}
 #schedule select{min-width:0;max-width:100%}
+
+.budget-meter.near strong{color:var(--warn)}
+.budget-meter.near progress{--fill:var(--warn)}
+.trend-total{font-size:clamp(1.45rem,6vw,2rem);font-weight:750;letter-spacing:-.03em;margin:6px 0;font-variant-numeric:tabular-nums}
+.month-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:18px 0}
+.month-chart button{display:grid;gap:7px;justify-items:center;min-width:0;background:transparent;color:var(--muted);padding:3px 0;font-size:.74rem;overflow-wrap:anywhere;white-space:normal}
+.month-chart button[aria-pressed=true]{color:var(--pri);font-weight:bold}
+.month-chart span{display:flex;align-items:end;height:90px;width:65%;max-width:38px;border-radius:8px;background:var(--line);overflow:hidden}
+.month-chart i{width:100%;border-radius:8px;background:var(--pri);opacity:.48}
+.month-chart [aria-pressed=true] i{opacity:1}
+.personal-month{background:var(--pri-t);padding:13px;border-radius:12px;font-size:.9rem;line-height:1.55}
+.outliers,.fund-outlook .row{margin-top:12px;font-size:.9rem;overflow-wrap:anywhere}
