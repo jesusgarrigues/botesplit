@@ -54,6 +54,27 @@ test('sign-up and creating a group (online)', async () => {
   assert.equal(await page.inputValue('#q'), 'Dinn'); await page.fill('#q', '');
 });
 
+test('quick actions, duplicate cancellation, personal activity and CSV download', async () => {
+  await page.goto(BASE + '/#/');
+  await page.click('#quick-add');
+  await page.click('[data-quick=expense]');
+  await page.fill('#ef [name=description]', 'Dinner');
+  await page.fill('#ef [name=amount]', '60');
+  await page.click('#ef button.grow');
+  await page.waitForSelector('[data-yes]', { timeout: 5000 });
+  await page.keyboard.press('Escape');
+  assert.equal(await page.inputValue('#ef [name=amount]'), '60');
+  assert.equal(await page.isEnabled('#ef button.grow'), true);
+  await page.keyboard.press('Escape');
+  await page.click('[data-tab=summary]');
+  await page.locator('[data-history]').first().click();
+  assert.match(await page.locator('.modal').innerText(), /Dinner/);
+  await page.keyboard.press('Escape');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#csv')]);
+  assert.match(fs.readFileSync(await file.path(), 'utf8'), /Dinner.*60\.00/);
+  await page.click('[data-tab=expenses]');
+});
+
 test('recording a payment: date and method, with the methods of the installation country', async () => {
   const cfg = await (await fetch(`${BASE}/api/config`)).json(); assert.equal(cfg.country, 'US'); // from the browser region (en-US) of the first administrator
   assert.ok(cfg.payment_methods.some((m) => m.id === 'venmo') && cfg.payment_methods.some((m) => m.id === 'zelle'));

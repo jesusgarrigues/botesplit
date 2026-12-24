@@ -64,7 +64,9 @@ export function modal(title, html, mount) {
 }
 export const confirmBox = (msg) => new Promise((res) => {
   modal(t('Confirm'), `<p>${esc(msg)}</p><div class="row"><button class="ghost grow" data-no>${esc(t('Cancel'))}</button><button class="danger grow" data-yes>${esc(t('Accept'))}</button></div>`, (b, c) => {
-    $('[data-no]', b).onclick = () => { c(); res(false); }; $('[data-yes]', b).onclick = () => { c(); res(true); };
+    b.closest('.modal-bg').addEventListener('dismiss', () => res(false), { once: true });
+    $('[data-no]', b).onclick = c;
+    $('[data-yes]', b).onclick = () => { res(true); c(); };
   });
 });
 

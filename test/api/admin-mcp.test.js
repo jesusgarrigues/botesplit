@@ -31,6 +31,14 @@ test('MCP: the admin\'s token does NOT see others\' groups (user mode only), not
   const y = await call(tokAna, 'get_group_balances', { group_id: gBob }); assert.equal(y.body.result.isError, true);
   const ok = await call(tokAna, 'list_expenses', { group_id: gAna, query: 'alq' }); assert.equal(JSON.parse(ok.body.result.content[0].text)[0].amount, '800.00');
 });
+test('monthly assistant comparison uses the group currency and checks membership', async () => {
+  const compare = (group_id, month) => call(tokAna, 'compare_monthly_spending', { group_id, month });
+  const result = JSON.parse((await compare(gAna, '2026-12')).body.result.content[0].text);
+  assert.equal(result.total, '800.00');
+  assert.equal(result.previous, '2026-11');
+  assert.equal((await compare(gBob, '2026-12')).body.result.isError, true);
+  assert.equal((await compare(gAna, '2026-13')).body.result.isError, true);
+});
 test('MCP: protocol, authentication and read-only tools', async () => {
   assert.equal((await mcp('bs_falso', { jsonrpc: '2.0', id: 1, method: 'tools/list' })).status, 401);
   const init = await mcp(tokAna, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }); assert.equal(init.body.result.serverInfo.name, 'botesplit');

@@ -24,7 +24,7 @@ claude mcp add --transport http botesplit https://your-domain/mcp --header "Auth
 
 | Tools | Needs |
 |---|---|
-| `list_groups`, `get_group_balances`, `get_group_members`, `list_expenses`, `get_spending_summary`, `get_pool_activity`, `get_my_overview`, `list_communities`, `get_community_balances`, `list_payment_methods`, `list_expense_drafts` | any connection |
+| `list_groups`, `get_group_balances`, `get_group_members`, `list_expenses`, `get_spending_summary`, `compare_monthly_spending`, `get_pool_activity`, `get_my_overview`, `list_communities`, `get_community_balances`, `list_payment_methods`, `list_expense_drafts` | any connection |
 | `create_expense_draft` (a receipt it read → draft) | token with *read + drafts*, or an OAuth connection |
 | `create_expense`, `record_settlement` (several methods allowed), `record_community_payment`, `create_group`, `create_community` | OAuth connection |
 
