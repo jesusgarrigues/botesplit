@@ -1,3 +1,4 @@
+import { bindCollection, paymentStatus } from './collection.js';
 import { plansPanel, bindPlans } from './plans.js';
 import { meter, budgetPanel, editBudget } from './budget.js';
 import { insights, bindInsights } from './insights.js';
@@ -21,7 +22,8 @@ export async function groupView(id, { shell, loading, setRefresh }) {
   if (!stale) cached('/api/groups').catch(() => {}); // keeps the saved group list fresh for offline use
   const [ops, drafts] = await Promise.all([pendingOps(), net.online ? api('GET', `/api/drafts?group_id=${data.group.id}`).catch(() => []) : []]);
   if (location.hash.split('?')[0] !== `#/g/${id}`) return;
-  const start = new URLSearchParams(location.hash.split('?')[1]).get('start');
+  const params = new URLSearchParams(location.hash.split('?')[1]);
+  const start = params.get('start');
   if (start) {
     gTab = ['fund', 'deposit'].includes(start) ? 'fund' : start === 'payment' ? 'balances' : 'expenses';
     history.replaceState(null, '', `#/g/${id}`);
@@ -52,9 +54,9 @@ export async function groupView(id, { shell, loading, setRefresh }) {
       : s.covered_member ? t('{from} paid {to} for {debtor}', names) : t('{from} paid {to}', names);
     const detail = s.kind === 'forgive' ? t('No money moved') : partsLabel(s.parts);
     const canDelete = !g.archived && (!s.kind || s.kind === 'payment' || s.created_by === state.user.id || s._pending);
-    return `<div class="item static"><div class="grow">${esc(title)} ${s._pending ? pendingChip() : ''}
+    return `<div class="payment-entry"><div class="item static"><div class="grow">${esc(title)} ${s._pending ? pendingChip() : ''}
       <div class="muted small">${fmtDate(s.date)} · ${esc(detail)} ${s.covered_member ? esc(s.kind === 'gift' ? t('Gift') : t('Advance')) : ''}${s.note ? ` · ${esc(s.note)}` : ''}</div></div>
-      <span class="amount">${money(s.amount, cur)}</span>${canDelete ? `<button class="icon" data-del-s="${esc(s.id)}" aria-label="${esc(t('Delete payment'))}">🗑️</button>` : ''}</div>`;
+      <span class="amount">${money(s.amount, cur)}</span>${canDelete ? `<button class="icon" data-del-s="${esc(s.id)}" aria-label="${esc(t('Delete payment'))}">🗑️</button>` : ''}</div>${paymentStatus(s, v, !stale)}</div>`;
   };
   const personalDebts = v.suggestions.filter((s) => s.from !== 'pool' && s.to !== 'pool' && s.from !== data.me);
   const debtButton = (s) => {
@@ -70,8 +72,8 @@ export async function groupView(id, { shell, loading, setRefresh }) {
     expenses: () => `${drafts.length ? `<div class="card" role="region" aria-label="${esc(t('Drafts to review'))}"><h3>🤖 ${esc(t('Drafts to review'))}</h3><p class="muted small">${esc(t('Your assistant proposed these. Nothing is charged until you confirm.'))}</p>${drafts.map((d) => `<button class="item" data-draft="${d.id}"><span class="cat" aria-hidden="true">${CAT_ICON[d.category] || '🧾'}</span><span class="grow"><b>${esc(d.description)}</b><span class="muted small" style="display:block">${d.date ? fmtDate(d.date) : ''}</span></span><span class="amount">${money(d.amount, cur)}</span></button>`).join('')}</div>` : ''}
       <div class="row" style="margin-bottom:8px"><input id="q" type="search" aria-label="${esc(t('Search expenses'))}" placeholder="${esc(t('Search expenses…'))}" style="flex:2"><select id="cf" aria-label="${esc(t('Filter by category'))}" style="flex:1"><option value="">${esc(t('All'))}</option>${Object.entries(catNames).map(([k, vv]) => `<option value="${k}">${esc(vv)}</option>`).join('')}</select></div>
       <div class="card list" id="list">${v.expenses.length ? v.expenses.map(expItem).join('') : `<div class="empty">${esc(t('No expenses yet.'))}<br>${esc(t('Tap “Expense” to add the first one.'))}</div>`}</div>`,
-    balances: () => `<div class="card"><h3>${esc(t('How to settle up'))}</h3>${v.unit_suggestions ? `<p class="muted small">${esc(t('People who pay together are shown as one payer.'))}</p>` : ''}${plan.length ? plan.map((s, i) => `<div class="settle-row"><div class="row sb"><b>${esc(s.from_label || nameOf(s.from))} → ${esc(s.to_label || nameOf(s.to))}</b><strong class="amount">${money(s.amount, cur)}</strong></div>
-        ${g.archived ? '' : `<div class="row"><button class="sm" data-settle="${i}">${esc(t('Record payment'))}</button>${debtButton(s)}</div>`}</div>`).join('') : `<div class="empty">${esc(t('All settled ✔'))}</div>`}</div>
+    balances: () => `<div class="card"><h3>${esc(t('How to settle up'))}</h3>${v.unit_suggestions ? `<p class="muted small">${esc(t('People who pay together are shown as one payer.'))}</p>` : ''}${plan.length ? plan.map((s, i) => `<div class="settle-row ${involvesMe(s) ? 'my-transfer' : ''}"><div class="row sb"><b>${esc(s.from_label || nameOf(s.from))} → ${esc(s.to_label || nameOf(s.to))}</b><strong class="amount">${money(s.amount, cur)}</strong></div>
+        ${g.archived ? '' : `<div class="row"><button class="sm" data-settle="${i}">${esc(t('Record payment'))}</button>${(s.to_unit || [s.to]).includes(data.me) && s.from !== 'pool' && !stale ? `<button class="ghost sm" data-request="${i}">${esc(t('Request payment'))}</button>` : ''}${debtButton(s)}</div>`}</div>`).join('') : `<div class="empty">${esc(t('All settled ✔'))}</div>`}</div>
       ${alternatives()}
       <div class="card"><h3>${esc(t('Balances'))}${ops.some((o) => o.status === 'pending') ? ` <span class="chip gray">${esc(t('estimated, with pending changes'))}</span>` : ''}</h3>${v.members.map((m) => `<div class="item static">${avatar(m.name, m.color)}<div class="grow"><b>${esc(m.name)}</b>${m.user_id ? '' : ` <span class="chip gray">${esc(t('no account'))}</span>`}
         <div class="muted small">${esc(t('paid {paid} · consumed {owed}', { paid: money(m.paid, cur), owed: money(m.owed, cur) }))}${g.pool_enabled ? ` · ${esc(t('fund {amount}', { amount: money(m.deposits - m.withdrawals, cur) }))}` : ''}</div></div>${signed(m.net, cur)}</div>`).join('')}</div>
@@ -113,6 +115,16 @@ export async function groupView(id, { shell, loading, setRefresh }) {
   }
   render();
   if (!g.archived) {
+    if (start === 'payment' && params.has('from')) {
+      const i = plan.findIndex(s => s.from === Number(params.get('from')) && s.to === Number(params.get('to')) && involvesMe(s));
+      if (i < 0 || stale) toast(t('The outstanding balance has changed. Check the amount.'), true);
+      else {
+        const button = $(`[data-settle="${i}"]`);
+        button.closest('.settle-row').classList.add('requested');
+        button.focus();
+        button.scrollIntoView({ block: 'center' });
+      }
+    }
     if (start === 'deposit') $('#dep')?.click();
     if (start === 'expense' || start === 'receipt') {
       $('#add')?.click();
@@ -211,9 +223,10 @@ export async function groupView(id, { shell, loading, setRefresh }) {
             saved(await mutate({ group_id: g.id, type: 'pool.create', payload: s.from === 'pool' ? { member_id: s.to, kind: 'withdraw', amount: s.amount, date: today(), note: t('Fund payout') } : { member_id: s.from, kind: 'deposit', amount: s.amount, date: today(), note: t('Deposit') } })); })();
         }
         const people = (ids) => (ids ? ids.map((id) => ({ id, name: nameOf(id) })) : []);
-        paymentModal({ currency: cur, amount: s.amount, from: people(s.from_unit || [s.from]), from_id: s.from, to: people(s.to_unit || [s.to]), to_id: s.to,
-          onSave: async (r) => saved(await mutate({ group_id: g.id, type: 'settlement.create', payload: { from_member: r.from, to_member: r.to, amount: r.amount, date: r.date, parts: r.parts, note: r.note } })) });
+        paymentModal({ track: true, currency: cur, amount: s.amount, from: people(s.from_unit || [s.from]), from_id: s.from, to: people(s.to_unit || [s.to]), to_id: s.to,
+          onSave: async (r) => saved(await mutate({ group_id: g.id, type: 'settlement.create', payload: { expected_debt: s.amount, from_member: r.from, to_member: r.to, amount: r.amount, date: r.date, parts: r.parts, note: r.note } })) });
     };
+    bindCollection(v, plan, nameOf, refresh);
     $$('[data-settle]').forEach((b) => (b.onclick = () => record(plan[b.dataset.settle])));
     $('#quick-pay')?.addEventListener('click', () => {
       const personal = plan.filter(involvesMe);

@@ -30,6 +30,18 @@ export default async function groupRoutes(app) {
     const community_people = g.community_id ? db.prepare('SELECT id,user_id,name FROM community_people WHERE community_id=? ORDER BY name').all(g.community_id) : [];
     return { ...d, schedules: plans(g.id), community, community_people, me: me.id, my_role: me.role, server_time: new Date().toISOString() };
   });
+  // Acknowledgment only. Recording the payment already updated both balances.
+  app.post('/api/groups/:id/payments/:payment/confirm', async req => {
+    const u = requireUser(req);
+    const g = loadGroup(Number(req.params.id));
+    const me = myMember(g.id, u);
+    if (g.archived) throw bad('The group is archived (read-only)');
+    const s = db.prepare('SELECT * FROM settlements WHERE group_id=? AND id=?').get(g.id, Number(req.params.payment));
+    if (!s) throw notFound();
+    if (s.to_member !== me.id || s.kind === 'forgive') throw forbidden();
+    db.prepare('UPDATE settlements SET received_at=COALESCE(received_at, CURRENT_TIMESTAMP) WHERE id=?').run(s.id);
+    return { ok: true };
+  });
   app.post('/api/groups/:id/plans', async req => schedule(requireUser(req), Number(req.params.id), req.body));
   app.post('/api/groups/:id/plans/:plan', async req => updatePlan(requireUser(req), Number(req.params.id),
     Number(req.params.plan), req.body?.action, req.body?.due));

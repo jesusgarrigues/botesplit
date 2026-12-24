@@ -1,4 +1,10 @@
 {
+ "Request payment": "发起收款",
+ "Only group members can open this link.": "只有群组成员可以打开此链接。",
+ "Receipt unconfirmed": "待确认收款",
+ "Received": "已收款",
+ "Download acknowledgment": "下载收款凭证",
+ "Weekly reminder of money owed to you": "每周应收款提醒",
  "Near budget limit": "预算即将用尽",
  "Fund forecast": "公共资金预计余额",
  "Unusual expenses": "异常支出",

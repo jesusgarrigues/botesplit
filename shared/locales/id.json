@@ -1,4 +1,10 @@
 {
+ "Request payment": "Minta pembayaran",
+ "Only group members can open this link.": "Hanya anggota grup yang dapat membuka tautan ini.",
+ "Receipt unconfirmed": "Penerimaan belum dikonfirmasi",
+ "Received": "Diterima",
+ "Download acknowledgment": "Unduh bukti penerimaan",
+ "Weekly reminder of money owed to you": "Pengingat mingguan piutang",
  "Near budget limit": "Anggaran hampir habis",
  "Fund forecast": "Perkiraan saldo dana",
  "Unusual expenses": "Pengeluaran tidak biasa",

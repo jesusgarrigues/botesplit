@@ -1,4 +1,10 @@
 {
+ "Request payment": "支払いを依頼",
+ "Only group members can open this link.": "このリンクはグループのメンバーだけが開けます。",
+ "Receipt unconfirmed": "受取未確認",
+ "Received": "受取済み",
+ "Download acknowledgment": "受取確認書をダウンロード",
+ "Weekly reminder of money owed to you": "未回収金の週次リマインダー",
  "Near budget limit": "予算の上限間近",
  "Fund forecast": "共通資金の予想残高",
  "Unusual expenses": "通常より高い支出",

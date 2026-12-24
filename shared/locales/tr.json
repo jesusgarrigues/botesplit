@@ -1,4 +1,10 @@
 {
+ "Request payment": "Ödeme iste",
+ "Only group members can open this link.": "Bu bağlantıyı yalnızca grup üyeleri açabilir.",
+ "Receipt unconfirmed": "Alındığı onaylanmadı",
+ "Received": "Alındı",
+ "Download acknowledgment": "Onayı indir",
+ "Weekly reminder of money owed to you": "Haftalık alacak hatırlatması",
  "Near budget limit": "Bütçe tükenmek üzere",
  "Fund forecast": "Tahmini fon bakiyesi",
  "Unusual expenses": "Olağan dışı giderler",

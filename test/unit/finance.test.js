@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { balancesByCurrency, computeShares, computeBalances, suggestSettlements, summarize, FinanceError } from '../../shared/finance.js';
+import { plan, balancesByCurrency, computeShares, computeBalances, suggestSettlements, summarize, FinanceError } from '../../shared/finance.js';
 
 const P = (...ids) => ids.map((member_id) => ({ member_id }));
 
@@ -62,4 +62,15 @@ test('wallet separates currencies and preserves offsetting debts', () => {
     ['EUR', { credit: 3000, debt: 3000 }],
     ['USD', { credit: 0, debt: 91 }],
   ]);
+});
+
+test('settling independent zero-sum subsets saves a transfer over largest-first', () => {
+  const members = [-8, -7, 7, 5, 3].map((net, id) => ({ net, id }));
+  const transfers = plan(members);
+  assert.equal(transfers.length, 3);
+  for (const t of transfers) {
+    members[t.from].net += t.amount;
+    members[t.to].net -= t.amount;
+  }
+  assert.ok(members.every(m => !m.net));
 });

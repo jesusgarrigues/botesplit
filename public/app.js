@@ -197,7 +197,7 @@ async function route() {
       catch (e) { if (e.offline) state.user = await loadMe() ?? null; else state.user = null; } // offline: use the last user of this device
     }
     applyTheme();
-    if (!state.user) { if (path.startsWith('/join/') || path.startsWith('/oauth/')) sessionStorage.setItem('after-login', location.hash); $('#netbar').hidden = true; return authView(params); }
+    if (!state.user) { if ((path.startsWith('/g/') && params.get('start') === 'payment') || path.startsWith('/join/') || path.startsWith('/oauth/')) sessionStorage.setItem('after-login', location.hash); $('#netbar').hidden = true; return authView(params); }
     flush();
     const back = sessionStorage.getItem('after-login');
     if (back) { sessionStorage.removeItem('after-login'); if (back !== location.hash) { location.hash = back; return; } }

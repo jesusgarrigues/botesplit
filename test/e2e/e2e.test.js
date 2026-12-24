@@ -47,6 +47,10 @@ test('sign-up and creating a group (online)', async () => {
   await page.click('#quick-pay'); await page.waitForSelector('#sf'); await page.keyboard.press('Escape');
   await page.fill('#q', 'Dinn');
   await page.click('[data-tab=balances]'); await axe('balances');
+  await page.click('[data-request]');
+  await page.waitForSelector('.pay-request img', { timeout: 5000 });
+  assert.match(await page.getAttribute('.pay-request img', 'src'), /^data:image\/gif/);
+  await axe('request payment'); await page.keyboard.press('Escape');
   await page.click('[data-debt]'); await page.fill('#forgive input', '10');
   assert.match(await page.locator('#forgive [role=status]').innerText(), /20.00/);
   await axe('partial debt forgiveness'); await page.keyboard.press('Escape');
@@ -128,9 +132,17 @@ test('recording a payment: date and method, with the methods of the installation
   await page.click('[data-tab=balances]'); await page.click('[data-settle]'); await page.waitForSelector('#sf');
   assert.ok(await page.locator('#sf [data-m] option', { hasText: 'Venmo' }).count()); assert.ok(await page.locator('#sf [data-m] option', { hasText: 'Cash' }).count());
   await axe('record payment dialog');
+  await page.fill('#sf [name=amount]', '12');
+  assert.match(await page.innerText('.debt-preview'), /18.00/);
+  await page.fill('#sf [name=amount]', '30');
   await page.click('#addpart'); assert.equal(await page.locator('#sf .part').count(), 2); await axe('payment dialog with several methods'); await page.locator('#sf [data-rm]').first().click(); assert.equal(await page.locator('#sf .part').count(), 1);
   await page.fill('#sf [name=date]', '2026-12-01'); await page.selectOption('#sf [data-m]', 'zelle'); await page.click('#sf button.block'); await page.waitForSelector('text=Zelle');
-  assert.match(await page.locator('main').innerText(), /Dec 1, 2026 · Zelle/); await page.click('[data-tab=expenses]');
+  assert.match(await page.locator('main').innerText(), /Dec 1, 2026 · Zelle/);
+  await page.click('[data-received]'); await page.click('[data-yes]');
+  await page.waitForSelector('[data-proof]', { timeout: 5000 });
+  const [proof] = await Promise.all([page.waitForEvent('download'), page.click('[data-proof]')]);
+  assert.match(fs.readFileSync(await proof.path(), 'utf8'), /Luis → Ana/);
+  await page.click('[data-tab=expenses]');
 });
 
 test('the app installs and starts WITHOUT a connection from the Service Worker', async () => {

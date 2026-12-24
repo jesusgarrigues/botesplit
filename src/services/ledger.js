@@ -23,7 +23,7 @@ export const expenseSchema = z.object({
 export const poolSchema = z.object({ member_id: id, kind: z.enum(['deposit', 'withdraw']), amount: money, date: isoDate, note: text(200).default('') });
 const part = z.object({ method: text(40, { min: 1 }), amount: money });
 /** `parts` splits one payment across methods (3 cash + 10 Bizum + 3 transfer); `method` alone is the single-method shorthand. */
-export const settlementSchema = z.object({ kind: z.enum(['payment', 'advance', 'gift', 'forgive']).default('payment'), covered_member: id.optional(), from_member: id, to_member: id, amount: money, date: isoDate, method: text(40, { min: 1 }).optional(), parts: z.array(part).min(1).max(8).optional(), note: text(200).default('') });
+export const settlementSchema = z.object({ expected_debt: money.optional(), kind: z.enum(['payment', 'advance', 'gift', 'forgive']).default('payment'), covered_member: id.optional(), from_member: id, to_member: id, amount: money, date: isoDate, method: text(40, { min: 1 }).optional(), parts: z.array(part).min(1).max(8).optional(), note: text(200).default('') });
 /** Normalises and validates the payment parts of a (group or community) settlement. */
 export function paymentParts(x) {
   const parts = x.parts ?? [{ method: x.method ?? 'cash', amount: x.amount }];
@@ -127,6 +127,13 @@ export function createSettlement(user, groupId, input) {
     // Recompute on the server, including when a queued request is replayed.
     const debt = groupBalances(g.id).suggestions.find((s) => s.from === debtor.id && s.to === t.id);
     if (!debt || x.amount > debt.amount) throw bad('The outstanding balance has changed. Check the amount.');
+  }
+  if (x.kind === 'payment' && x.expected_debt !== undefined) {
+    const balances = groupBalances(g.id);
+    const debt = (balances.unit_suggestions || balances.suggestions).find(s =>
+      (s.from_unit || [s.from]).includes(f.id) && (s.to_unit || [s.to]).includes(t.id));
+    if (debt?.amount !== x.expected_debt || x.amount > x.expected_debt)
+      throw bad('The outstanding balance has changed. Check the amount.');
   }
   const parts = forgiveness ? [] : paymentParts(x);
   const method = forgiveness ? 'forgive' : parts.length > 1 ? 'multiple' : parts[0].method;

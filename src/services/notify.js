@@ -12,6 +12,7 @@ export const NOTIF_TYPES = {
   pool_move: { label: N_('Common fund movements'), gated: false },
   member_joined: { label: N_('Someone joins a group'), gated: false },
   draft_created: { label: N_('An assistant proposed an expense draft'), gated: false },
+  collection_reminder: { label: N_('Weekly reminder of money owed to you'), gated: true },
   debt_reminder: { label: N_('Weekly reminder of pending debts'), gated: true },
   weekly_summary: { label: N_('Weekly summary of your groups'), gated: true },
 };

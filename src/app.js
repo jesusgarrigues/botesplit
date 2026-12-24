@@ -68,7 +68,10 @@ export async function buildApp({ logger = { level: config.logLevel } } = {}) {
   const appFiles = [...walk('public'), ...walk('shared')].filter((f) => !f.includes(`${path.sep}vendor${path.sep}`) && !f.endsWith('sw.js'));
   const build = crypto.createHash('sha256'); for (const f of appFiles) build.update(f).update(fs.readFileSync(f));
   const rel = (f) => (f.startsWith(path.join(root, 'public')) ? f.slice(path.join(root, 'public').length) : `/shared${f.slice(path.join(root, 'shared').length)}`).split(path.sep).join('/');
-  const shellUrls = ['/', ...appFiles.map(rel).filter((u) => u !== '/index.html')];
+  const qr = fs.readFileSync(path.join(root, 'node_modules/qrcode-generator/dist/qrcode.mjs'));
+  build.update(qr);
+  app.get('/qr.js', async (req, reply) => reply.type('application/javascript').send(qr));
+  const shellUrls = ['/', '/qr.js', ...appFiles.map(rel).filter((u) => u !== '/index.html')];
   const swSource = fs.readFileSync(path.join(root, 'public', 'sw.js'), 'utf8').replace('__BUILD__', build.digest('hex').slice(0, 12)).replace(/const SHELL = \[[^\]]*\];[^\n]*/, `const SHELL = ${JSON.stringify(shellUrls)};`);
   app.get('/sw.js', async (req, reply) => reply.type('application/javascript; charset=utf-8').header('cache-control', 'no-cache').send(swSource));
 

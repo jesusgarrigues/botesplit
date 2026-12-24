@@ -26,6 +26,8 @@ export function paymentModal(opts) {
     <div class="row" ${opts.cover ? 'style="display:none"' : ''}><div class="grow"><label>${esc(t('Who pays'))}</label><select name="from">${opts.from.map((p) => `<option value="${p.id}" ${p.id === (opts.from_id ?? opts.from[0].id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
       <div class="grow"><label>${esc(t('Who receives'))}</label><select name="to">${opts.to.map((p) => `<option value="${p.id}" ${p.id === (opts.to_id ?? opts.to[0].id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>
     <div class="row"><div class="grow"><label>${esc(t('Amount ({currency})', { currency }))}</label><input name="amount" inputmode="decimal" required value="${fromCents(opts.amount)}"></div><div class="grow"><label>${esc(t('Date'))}</label><input type="date" name="date" value="${today()}" required></div></div>
+    ${opts.track ? `<div class="debt-preview"><progress max="${opts.amount}" value="0" aria-label="${esc(t('Payment'))}"></progress><b role="status"></b>
+      <small>${esc(t('Only record payments already made. BoteSplit does not transfer money.'))}</small></div>` : ''}
     <fieldset class="parts"><legend>${esc(t('How was it paid?'))}</legend><div id="rows">${row(first, fromCents(opts.amount), false)}</div>
       <button type="button" class="sm ghost" id="addpart">➕ ${esc(t('Add another method'))}</button><p id="phint" class="small" aria-live="polite" style="margin:6px 0 0"></p></fieldset>
     <label>${esc(t('Note'))}</label><input name="note" maxlength="200"><p></p><button class="block">${esc(t('Save payment'))}</button></form>`, (b, close) => {
@@ -34,6 +36,12 @@ export function paymentModal(opts) {
     const cents = (v) => { try { return parseMoney(v || '0'); } catch { return 0; } };
     const sync = () => {
       const ps = $$('.part', rows); const t0 = total();
+      if (opts.track) {
+        $('progress', f).value = Math.max(0, t0);
+        const invalid = t0 > opts.amount || t0 <= 0;
+        $('[role=status]', f).textContent = invalid ? t('Invalid amount') : t('Remaining debt {amount}', { amount: money(opts.amount - t0, currency) });
+        $('button.block', f).disabled = invalid;
+      }
       if (opts.cover) $('.debt-summary strong', b).textContent = money(t0, currency);
       if (ps.length === 1) $('[data-a]', ps[0]).value = fromCents(t0); // a single method always carries the whole amount
       const sum = ps.reduce((a, p) => a + cents($('[data-a]', p).value), 0); const hint = $('#phint', b);
@@ -48,7 +56,7 @@ export function paymentModal(opts) {
       e.preventDefault(); const amount = total(); if (amount <= 0) throw new Error(t('Amount must be greater than 0'));
       const parts = $$('.part', rows).map((p) => ({ method: $('[data-m]', p).value, amount: cents($('[data-a]', p).value) })).filter((p) => p.amount > 0);
       if (!parts.length || parts.reduce((a, p) => a + p.amount, 0) !== amount) throw new Error(t('The payment methods do not add up to the amount'));
-      if (opts.cover && amount > opts.amount) throw new Error(t('Invalid amount'));
+      if ((opts.cover || opts.track) && amount > opts.amount) throw new Error(t('Invalid amount'));
       try { localStorage.setItem('bs-last-method', parts[0].method); } catch { /* optional preference */ }
       const save = $('button.block', f);
       if (save.disabled) return;

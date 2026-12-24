@@ -73,7 +73,7 @@ export function computeBalances(data) {
 }
 
 /** Greedy transfer plan over nodes { id, name, net }: biggest debtor → biggest creditor. */
-export function plan(nodes) {
+function greedy(nodes) {
   const debt = nodes.filter((n) => n.net < 0).sort((a, b) => a.net - b.net).map((n) => ({ ...n }));
   const cred = nodes.filter((n) => n.net > 0).sort((a, b) => b.net - a.net).map((n) => ({ ...n }));
   const out = []; let i = 0; let j = 0;
@@ -83,6 +83,40 @@ export function plan(nodes) {
     debt[i].net += amount; cred[j].net -= amount;
     if (debt[i].net === 0) i++;
     if (cred[j].net === 0) j++;
+  }
+  return out;
+}
+
+// A zero-sum component of k participants needs at most k-1 transfers.
+// Maximize the number of disjoint such components by counting zero-sum
+// prefixes in the best ordering. Bound exponential work on mobile.
+export function plan(nodes) {
+  const active = nodes.filter(n => n.net);
+  const fallback = greedy(active);
+  if (active.length > 15 || fallback.length <= Math.ceil(active.length / 2) ||
+      active.reduce((sum, n) => sum + n.net, 0) !== 0) return fallback;
+  const size = 1 << active.length;
+  const sum = new Float64Array(size), score = new Uint8Array(size), last = new Uint16Array(size);
+  for (let mask = 1; mask < size; mask++) {
+    const bit = mask & -mask;
+    sum[mask] = sum[mask ^ bit] + active[31 - Math.clz32(bit)].net;
+    last[mask] = bit;
+    for (let bits = mask; bits; bits &= bits - 1) {
+      const pick = bits & -bits;
+      if (score[mask ^ pick] > score[mask]) {
+        score[mask] = score[mask ^ pick];
+        last[mask] = pick;
+      }
+    }
+    if (!sum[mask]) score[mask]++;
+  }
+  if (active.length - score[size - 1] >= fallback.length) return fallback;
+  const out = [], component = [];
+  for (let mask = size - 1; mask;) {
+    const bit = last[mask];
+    component.push(active[31 - Math.clz32(bit)]);
+    mask ^= bit;
+    if (!sum[mask]) out.push(...greedy(component.splice(0)));
   }
   return out;
 }

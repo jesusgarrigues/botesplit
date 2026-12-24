@@ -24,15 +24,20 @@ async function weeklyJobs() {
   const now = new Date(); const key = now.toISOString().slice(0, 10);
   if (now.getUTCDay() !== 1 || now.getUTCHours() < 8 || getMeta('weekly_done') === key) return;
   setMeta('weekly_done', key);
-  const en = enabledTypes(); if (!en.weekly_summary && !en.debt_reminder) return;
+  const en = enabledTypes(); if (!en.weekly_summary && !en.debt_reminder && !en.collection_reminder) return;
   for (const u of db.prepare('SELECT id FROM users WHERE disabled=0').all()) {
-    const lines = []; const debts = [];
+    const lines = []; const debts = [], credits = [];
     for (const g of db.prepare('SELECT g.* FROM groups g JOIN members m ON m.group_id=g.id WHERE m.user_id=? AND g.archived=0').all(u.id)) {
       const me = groupBalances(g.id).members.find((m) => m.user_id === u.id); if (!me) continue;
       lines.push((tr) => (me.net >= 0 ? tr.t('{group}: you are owed {amount}', { group: g.name, amount: fm(me.net, g.currency, tr.locale) }) : tr.t('{group}: you owe {amount}', { group: g.name, amount: fm(-me.net, g.currency, tr.locale) })));
+      if (me.net > 0) credits.push({ id: g.id, line: lines.at(-1) });
       if (me.net < 0) debts.push((tr) => `${g.name}: ${fm(-me.net, g.currency, tr.locale)}`);
     }
     if (lines.length) await notify([u.id], 'weekly_summary', (tr) => ({ title: tr.t('Weekly summary'), body: lines.map((l) => l(tr)).join(' · ') }));
+    if (credits.length) await notify([u.id], 'collection_reminder', tr => ({
+      title: tr.t('Weekly reminder of money owed to you'), body: credits.map(c => c.line(tr)).join(' · '),
+      url: credits.length === 1 ? '/#/g/' + credits[0].id + '?start=payment' : '/',
+    }));
     if (debts.length) await notify([u.id], 'debt_reminder', (tr) => ({ title: tr.t('You have pending payments'), body: debts.map((d) => d(tr)).join(' · ') }));
   }
 }

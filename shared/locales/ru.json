@@ -1,4 +1,10 @@
 {
+ "Request payment": "Запросить платёж",
+ "Only group members can open this link.": "Ссылку могут открыть только участники группы.",
+ "Receipt unconfirmed": "Получение не подтверждено",
+ "Received": "Получено",
+ "Download acknowledgment": "Скачать подтверждение",
+ "Weekly reminder of money owed to you": "Еженедельное напоминание о долгах перед вами",
  "Near budget limit": "Бюджет почти исчерпан",
  "Fund forecast": "Прогноз остатка фонда",
  "Unusual expenses": "Необычные расходы",

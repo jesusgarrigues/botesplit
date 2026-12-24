@@ -1,4 +1,10 @@
 {
+ "Request payment": "Yêu cầu thanh toán",
+ "Only group members can open this link.": "Chỉ thành viên nhóm mới mở được liên kết này.",
+ "Receipt unconfirmed": "Chưa xác nhận nhận tiền",
+ "Received": "Đã nhận",
+ "Download acknowledgment": "Tải xác nhận",
+ "Weekly reminder of money owed to you": "Nhắc hằng tuần về các khoản cần thu",
  "Near budget limit": "Sắp hết ngân sách",
  "Fund forecast": "Số dư quỹ dự kiến",
  "Unusual expenses": "Chi phí bất thường",
