@@ -15,7 +15,7 @@ export function channelConfig() {
   };
 }
 
-async function send(channel, destination, message) {
+export async function send(channel, destination, message) {
   const post = (url, headers, body) => fetch(url, { method: 'POST', headers, body, redirect: 'error', signal: AbortSignal.timeout(8000) });
   const json = { 'content-type': 'application/json' };
   let r;

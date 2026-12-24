@@ -459,6 +459,8 @@
  "Shopping": "购物",
  "Showing data saved on this device.": "正在显示保存在此设备上的数据。",
  "Showing data saved on this device. There may be changes from other people you cannot see yet.": "正在显示保存在此设备上的数据。可能有他人的更改你还看不到。",
+ "Forgot your password?": "忘记密码？",
+ "If this account has a verified email, we will send a code there. Keep this window open.": "如果此账户已验证邮箱，我们会向该邮箱发送验证码。请保持此窗口打开。",
  "Sign in": "登录",
  "Sign in with fingerprint or face": "使用指纹或面容登录",
  "Sign out": "退出登录",

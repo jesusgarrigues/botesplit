@@ -17,3 +17,11 @@ Keep credentials in the server's private `.env` file. The bundled Compose file p
 Without credentials the corresponding channel is shown as unavailable. Codes expire in ten minutes, work once and allow five attempts. Changing a contact clears its verification and disables delivery to the old address. Disconnect Telegram to replace a chat. Existing local emails require verification before automatic linking by email to an OIDC identity. An existing linked identity can still sign in.
 
 To validate delivery, use your own test account, request and confirm a code, opt in, and trigger an enabled event from a second test account. Check that opting out stops messages. Automated tests use simulated providers.
+
+## Password recovery
+
+With password sign-in enabled and both Resend variables set, the sign-in form offers password recovery. A password account must already have a verified email. Adding or changing an email on a password account requires the current password. Email alert preferences do not affect recovery.
+
+Enter the username and keep the dialog open while checking email. Each six-digit code belongs to one request, expires after ten minutes and permits five failed attempts. A maximum of three codes per account can be requested in fifteen minutes. The request returns the same response shape even for an unknown account or failed delivery. Check the server logs and Resend delivery status if messages do not arrive.
+
+A successful reset invalidates all pending codes and signs out browser sessions. It does not remove passkeys or revoke assistant grants and personal tokens. Review these separately in Profile if an account may have been compromised. Passwordless accounts should use their existing sign-in provider.

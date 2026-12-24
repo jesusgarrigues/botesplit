@@ -459,6 +459,8 @@
  "Shopping": "ช็อปปิง",
  "Showing data saved on this device.": "กำลังแสดงข้อมูลที่บันทึกไว้บนอุปกรณ์นี้",
  "Showing data saved on this device. There may be changes from other people you cannot see yet.": "กำลังแสดงข้อมูลที่บันทึกไว้บนอุปกรณ์นี้ อาจมีการเปลี่ยนแปลงจากคนอื่นที่คุณยังไม่เห็น",
+ "Forgot your password?": "ลืมรหัสผ่านใช่ไหม",
+ "If this account has a verified email, we will send a code there. Keep this window open.": "หากบัญชีนี้มีอีเมลที่ยืนยันแล้ว เราจะส่งรหัสไปที่อีเมลนั้น โปรดเปิดหน้าต่างนี้ไว้",
  "Sign in": "เข้าสู่ระบบ",
  "Sign in with fingerprint or face": "เข้าสู่ระบบด้วยลายนิ้วมือหรือใบหน้า",
  "Sign out": "ออกจากระบบ",

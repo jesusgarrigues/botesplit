@@ -12,6 +12,7 @@ export async function profileView({ shell, loading, route }) {
     <div class="card"><div class="row">${avatar(u.display_name, u.color)}<div class="grow"><b>${esc(u.display_name)}</b><div class="muted small">@${esc(u.username)}${u.role === 'admin' ? ` · <span class="chip">${esc(t('administrator'))}</span>` : ''}</div></div></div>
       <form id="pf"><label>${esc(t('Display name'))}</label><input name="display_name" value="${esc(u.display_name)}" required maxlength="60">
       <label>${esc(t('Email'))}</label><input name="email" type="email" value="${esc(u.email || '')}" autocomplete="email">
+      ${u.has_password ? `<div id="confirm-email" hidden><label>${esc(t('Current password'))}<input type="password" name="current" autocomplete="current-password" maxlength="128" disabled></label></div>` : ''}
       ${phoneField(u.phone)}
       <label>${esc(t('Language'))}</label><select name="locale_pref"><option value="auto">${esc(t('Automatic (device language)'))}</option>${LOCALES.map((l) => `<option value="${l.code}">${esc(l.name)}</option>`).join('')}</select>
       <div class="row"><div class="grow"><label>${esc(t('Default currency'))}</label><input name="currency" value="${esc(u.currency)}" maxlength="3" style="text-transform:uppercase"></div>
@@ -55,6 +56,18 @@ export async function profileView({ shell, loading, route }) {
   bindChannels(channels, route);
   $('#copy-mcp').onclick = guard(async () => { await navigator.clipboard.writeText(mcpUrl); toast(t('Copied')); });
   $('[name=theme]').value = u.theme; $('[name=locale_pref]').value = u.locale_pref || 'auto';
+  if (u.has_password) {
+    const email = $('#pf [name=email]'), current = $('#confirm-email input');
+    const changed = () => {
+      const same = email.value.trim() === (u.email || '');
+      $('#confirm-email').hidden = current.disabled = same;
+      current.required = !same;
+      if (same) current.value = '';
+    };
+    email.addEventListener('input', changed);
+    email.addEventListener('change', changed);
+    changed();
+  }
   $('#pf').onsubmit = guard(async (e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); f.currency = f.currency.toUpperCase();
     await setLocale(f.locale_pref); f.locale = getLocale();
     state.user = { ...u, ...(await api('PATCH', '/api/me', f)) }; applyTheme(); toast(t('Profile saved')); route(); });

@@ -71,8 +71,13 @@ export function validatePassword(pw, username = '') {
 export async function setPassword(userId, pw) { db.prepare('UPDATE users SET password_hash=? WHERE id=?').run(await hashPassword(pw), userId); }
 export async function checkPassword(user, pw) {
   const ok = await verifyPassword(String(pw || ''), user.password_hash);
-  if (ok && needsRehash(user.password_hash)) await setPassword(user.id, pw);
-  return ok;
+  if (!ok) return false;
+  if (needsRehash(user.password_hash)) {
+    const next = await hashPassword(pw);
+    if (!db.prepare('UPDATE users SET password_hash=? WHERE id=? AND password_hash=? AND disabled=0').run(next, user.id, user.password_hash).changes) return false;
+    user.password_hash = next;
+  }
+  return !!db.prepare('SELECT 1 FROM users WHERE id=? AND password_hash=? AND disabled=0').get(user.id, user.password_hash);
 }
 
 // ---- Per-key attempt limiter (in memory; complements @fastify/rate-limit) ----

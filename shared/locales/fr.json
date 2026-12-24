@@ -469,6 +469,8 @@
  "Shopping": "Achats",
  "Showing data saved on this device.": "Données enregistrées sur cet appareil.",
  "Showing data saved on this device. There may be changes from other people you cannot see yet.": "Données enregistrées sur cet appareil. Des modifications d'autres personnes peuvent ne pas encore apparaître.",
+ "Forgot your password?": "Mot de passe oublié ?",
+ "If this account has a verified email, we will send a code there. Keep this window open.": "Si ce compte possède une adresse e-mail vérifiée, nous y enverrons un code. Gardez cette fenêtre ouverte.",
  "Sign in": "Se connecter",
  "Sign in with fingerprint or face": "Se connecter avec l'empreinte ou le visage",
  "Sign out": "Se déconnecter",

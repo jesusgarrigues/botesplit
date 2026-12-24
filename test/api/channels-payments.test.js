@@ -42,7 +42,8 @@ test('verification is single-use, destination-bound and independent of alert con
   await notify([user.id], 'settlement', () => ({ title: 'Private group', body: 'Private amount' }));
   assert.equal(messages.length, 6);
   for (const msg of messages.slice(3)) assert.doesNotMatch(msg, /Private/);
-  assert.equal((await ana.patch('/api/me', { email: 'changed@example.org', phone: '' })).body.email_verified, false);
+  assert.equal((await ana.patch('/api/me', { email: 'changed@example.org' })).status, 403);
+  assert.equal((await ana.patch('/api/me', { email: 'changed@example.org', phone: '', current: PW })).body.email_verified, false);
   await ana.del(path + '/telegram');
   assert.deepEqual((await ana.get(path)).body.items, []);
 });

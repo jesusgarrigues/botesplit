@@ -459,6 +459,8 @@
  "Shopping": "買い物",
  "Showing data saved on this device.": "この端末に保存されたデータを表示しています。",
  "Showing data saved on this device. There may be changes from other people you cannot see yet.": "この端末に保存されたデータを表示しています。他の人の変更がまだ反映されていない可能性があります。",
+ "Forgot your password?": "パスワードをお忘れですか？",
+ "If this account has a verified email, we will send a code there. Keep this window open.": "このアカウントに確認済みのメールアドレスがあれば、そこにコードを送信します。この画面を閉じないでください。",
  "Sign in": "ログイン",
  "Sign in with fingerprint or face": "指紋または顔でログイン",
  "Sign out": "ログアウト",

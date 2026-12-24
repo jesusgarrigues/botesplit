@@ -1,11 +1,12 @@
+import { requestReset, completeReset } from '../services/recovery.js';
 import { channelConfig } from '../services/channels.js';
 import { db, getSetting } from '../db/index.js';
 import { config } from '../config.js';
-import { verifyPassword, dummyVerify } from '../lib/crypto.js';
+import { verifyPassword, dummyVerify, hashPassword } from '../lib/crypto.js';
 import { HttpError, bad, forbidden, notFound } from '../lib/errors.js';
 import { parse, z, text, currency, color } from '../lib/validate.js';
 import { CATEGORIES } from '../../shared/finance.js';
-import { createSession, clearSession, requireUser, publicUser, throttle, clearThrottle, validateUsername, validatePassword, setPassword, checkPassword, registrationOpen, userCount, currentSessionId } from '../services/auth.js';
+import { createSession, clearSession, requireUser, publicUser, throttle, clearThrottle, validateUsername, validatePassword, checkPassword, registrationOpen, userCount, currentSessionId } from '../services/auth.js';
 import { insertUser, exportUserData, deleteAccount } from '../services/accounts.js';
 import { audit } from '../services/audit.js';
 import { requestLocale } from '../lib/i18n.js';
@@ -52,6 +53,14 @@ export default async function authRoutes(app) {
     return publicUser(u);
   });
 
+  app.post('/api/password/request', authLimit, async (req) => {
+    const { username } = parse(z.object({ username: z.string().trim().min(1).max(64) }), req.body);
+    return requestReset(username, req.ip);
+  });
+  app.post('/api/password/reset', authLimit, async req => completeReset(req, parse(z.object({
+    challenge: z.string().length(43), code: z.string().regex(/^\d{6}$/), password: z.string().max(200),
+  }), req.body)));
+
   app.post('/api/login', authLimit, async (req, reply) => {
     if (!getSetting('password_login_enabled', true)) throw forbidden('Password sign-in is disabled');
     const { username, password } = parse(z.object({ username: z.string().max(64), password: z.string().max(200) }), req.body);
@@ -68,8 +77,15 @@ export default async function authRoutes(app) {
 
   app.patch('/api/me', async (req) => {
     const u = requireUser(req);
-    const b = parse(z.object({ display_name: text(60, { min: 1 }), phone: phone.optional(), email: z.string().trim().email('Invalid email').max(120).or(z.literal('')), currency, theme: z.enum(['auto', 'light', 'dark']), color, locale_pref: z.enum(['auto', ...SUPPORTED]), locale: z.enum(SUPPORTED) }).partial(), req.body);
+    const b = parse(z.object({ current: z.string().max(200), display_name: text(60, { min: 1 }), phone: phone.optional(), email: z.string().trim().email('Invalid email').max(120).or(z.literal('')), currency, theme: z.enum(['auto', 'light', 'dark']), color, locale_pref: z.enum(['auto', ...SUPPORTED]), locale: z.enum(SUPPORTED) }).partial(), req.body);
     const n = { ...u, ...b, email: b.email === undefined ? u.email : b.email || null };
+    if (u.password_hash && n.email !== u.email) {
+      const key = 'email-change|' + u.id;
+      throttle(key);
+      if (!await verifyPassword(b.current || '', u.password_hash)) throw forbidden('The current password is incorrect');
+      if (requireUser(req).password_hash !== u.password_hash) throw forbidden('The current password is incorrect');
+      clearThrottle(key);
+    }
     db.prepare('UPDATE users SET display_name=?,color=?,currency=?,theme=?,email=?,phone=?,locale_pref=?,locale=? WHERE id=?').run(n.display_name, n.color, n.currency, n.theme, n.email, n.phone || null, n.locale_pref, n.locale, u.id);
     return publicUser(db.prepare('SELECT * FROM users WHERE id=?').get(u.id));
   });
@@ -78,7 +94,8 @@ export default async function authRoutes(app) {
     const u = requireUser(req); const { current, password } = parse(z.object({ current: z.string().max(200).optional(), password: z.string().max(200) }), req.body);
     validatePassword(password, u.username);
     if (u.password_hash && !(await verifyPassword(current || '', u.password_hash))) throw forbidden('The current password is incorrect');
-    await setPassword(u.id, password);
+    const hash = await hashPassword(password);
+    if (!db.prepare('UPDATE users SET password_hash=? WHERE id=? AND password_hash IS ? AND disabled=0').run(hash, u.id, u.password_hash).changes) throw forbidden('The current password is incorrect');
     const keep = currentSessionId(req); db.prepare('DELETE FROM sessions WHERE user_id=? AND id<>?').run(u.id, keep ?? -1); // signs out the other sessions
     audit('password.change', { req, user: u }); void reply;
     return { ok: true };

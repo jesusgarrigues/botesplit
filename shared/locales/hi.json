@@ -464,6 +464,8 @@
  "Shopping": "खरीदारी",
  "Showing data saved on this device.": "इस डिवाइस पर सहेजा गया डेटा दिखाया जा रहा है।",
  "Showing data saved on this device. There may be changes from other people you cannot see yet.": "इस डिवाइस पर सहेजा गया डेटा दिखाया जा रहा है। दूसरों के कुछ बदलाव शायद अभी आपको न दिखें।",
+ "Forgot your password?": "पासवर्ड भूल गए?",
+ "If this account has a verified email, we will send a code there. Keep this window open.": "अगर खाते का ईमेल सत्यापित है, तो हम उस पर कोड भेजेंगे। यह विंडो खुली रखें।",
  "Sign in": "साइन इन करें",
  "Sign in with fingerprint or face": "फ़िंगरप्रिंट या चेहरे से साइन इन करें",
  "Sign out": "साइन आउट करें",

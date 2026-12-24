@@ -464,6 +464,8 @@
  "Shopping": "Alışveriş",
  "Showing data saved on this device.": "Bu cihazda kayıtlı veriler gösteriliyor.",
  "Showing data saved on this device. There may be changes from other people you cannot see yet.": "Bu cihazda kayıtlı veriler gösteriliyor. Başkalarının henüz göremediğiniz değişiklikleri olabilir.",
+ "Forgot your password?": "Parolanı mı unuttun?",
+ "If this account has a verified email, we will send a code there. Keep this window open.": "Hesabın doğrulanmış bir e-posta adresi varsa oraya bir kod göndereceğiz. Bu pencereyi açık tut.",
  "Sign in": "Giriş yap",
  "Sign in with fingerprint or face": "Parmak izi veya yüzle giriş yap",
  "Sign out": "Çıkış yap",

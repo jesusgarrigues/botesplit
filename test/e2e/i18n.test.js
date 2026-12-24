@@ -159,3 +159,29 @@ test('reviewed translations fit the mobile group and fund dialog in both directi
     }
   } finally { await ctx.close(); }
 });
+
+test('password recovery shows the same second step for unknown users on a mobile screen', async () => {
+  const { ctx, page } = await open('es-ES');
+  try {
+    await page.route('**/api/config', async route => {
+      const response = await route.fetch();
+      const config = await response.json();
+      config.channels.email = true;
+      await route.fulfill({ response, json: config });
+    });
+    await page.goto(BASE);
+    await page.fill('#f [name=username]', 'nadie');
+    await page.click('#forgot');
+    assert.equal(await page.inputValue('#recovery [name=username]'), 'nadie');
+    assert.equal(await page.isVisible('#recovery [name=code]'), false);
+    await page.click('#recovery button');
+    await page.waitForSelector('#recovery [name=code]', { timeout: 5000 });
+    await axe(page, 'recovery (es)');
+    await page.fill('#recovery [name=code]', '000000');
+    await page.fill('#recovery [name=password]', PW);
+    await page.click('#recovery button');
+    await page.waitForSelector('#recovery [role=alert]:not(:empty)', { timeout: 5000 });
+    await page.keyboard.press('Escape');
+    assert.equal(await page.inputValue('#f [name=username]'), 'nadie');
+  } finally { await ctx.close(); }
+});

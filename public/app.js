@@ -1,3 +1,4 @@
+import { recovery } from './recovery.js';
 import { phoneField, inviteVerification } from './channels.js';
 import { balancesByCurrency } from '/shared/finance.js';
 import { icon, $, $$, esc, state, api, signed, toast, modal, guard, applyTheme, autoLabel, passkeysSupported, loginWithPasskey, registerPasskey } from './ui.js';
@@ -71,11 +72,13 @@ async function authView(params) {
         <label>${esc(t('Password'))}</label><input name="password" type="password" autocomplete="${mode === 'register' ? 'new-password' : 'current-password'}" required minlength="${mode === 'register' ? 10 : 1}" ${mode === 'register' ? 'aria-describedby="pwh"' : ''}>
         ${mode === 'register' ? `<p id="pwh" class="muted small">${esc(t('At least 10 characters. A long phrase is better than a “weird” password.'))}</p>` : ''}
         <p></p><button class="block">${esc(mode === 'register' ? t('Create account') : t('Sign in'))}</button></form>
+        ${mode === 'login' && cfg.channels?.email ? `<button class="ghost block" id="forgot">${esc(t('Forgot your password?'))}</button>` : ''}
         ${cfg.registration_enabled && !cfg.first_run ? `<p class="muted" style="text-align:center">${mode === 'login' ? `${esc(t('No account yet?'))} <a href="#" id="sw">${esc(t('Register'))}</a>` : `${esc(t('Already have an account?'))} <a href="#" id="sw">${esc(t('Sign in'))}</a>`}</p>` : ''}` : ''}
       ${cfg.providers.length ? `<div class="sep">${esc(t('federated sign-in'))}</div>${cfg.providers.map((p) => `<a class="btn block ghost" href="/auth/oidc/${esc(p.slug)}/login">${esc(t('Continue with {provider}', { provider: p.name }))}</a>`).join('')}` : ''}
       </div></main>`;
     autoLabel(root);
     $('#lang').onchange = async (e) => { await setLocale(e.target.value); state.config = (await cached('/api/config')).data; draw(); };
+    $('#forgot')?.addEventListener('click', () => recovery($('#f')));
     $('#sw')?.addEventListener('click', (e) => { e.preventDefault(); mode = mode === 'login' ? 'register' : 'login'; draw(); });
     $('#pk')?.addEventListener('click', guard(async () => { state.user = await loginWithPasskey(); await afterLogin(); }));
     $('#f')?.addEventListener('submit', guard(async (e) => { e.preventDefault(); state.user = await api('POST', mode === 'register' ? '/api/register' : '/api/login', Object.fromEntries(new FormData(e.target))); await afterLogin(); if (mode === 'register') inviteVerification(); }));
