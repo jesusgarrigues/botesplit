@@ -656,5 +656,13 @@
  "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "发送验证码、密码找回邮件和邮件提醒。使用 Resend 时，发件人的域名必须已在其中验证。使用 Gmail 时，请填写 smtp.gmail.com、端口 587 和应用专用密码。",
  "SMTP server": "SMTP 服务器",
  "Port": "端口",
- "API key or password": "API 密钥或密码"
+ "API key or password": "API 密钥或密码",
+ "Confirm phone": "确认手机号",
+ "Open WhatsApp and send the message without changing it. The number you send it from will be saved in your profile. The code lasts 10 minutes.": "打开 WhatsApp 并原样发送消息。你发送时使用的号码将保存到个人资料中。验证码 10 分钟内有效。",
+ "Open WhatsApp": "打开 WhatsApp",
+ "Confirm my phone for @{username} in BoteSplit. Code: {code}": "我为 BoteSplit 的 @{username} 确认手机号。验证码：{code}",
+ "Confirm phones with WhatsApp": "通过 WhatsApp 确认手机号",
+ "People send a one-time code from their own WhatsApp to this number. It needs a WAHA server linked to it. WAHA is not official and WhatsApp may block numbers that use it.": "每个人用自己的 WhatsApp 向此号码发送一次性验证码。需要有与该号码关联的 WAHA 服务器。WAHA 并非官方产品，WhatsApp 可能会封禁使用它的号码。",
+ "WhatsApp number": "WhatsApp 号码",
+ "Add this webhook in WAHA for the <code>message</code> event, with this HMAC key.": "在 WAHA 中为 <code>message</code> 事件添加此 webhook，并使用此 HMAC 密钥。"
 }

@@ -19,6 +19,7 @@ import mcpRoutes from './routes/mcp.js';
 import receiptRoutes from './routes/receipts.js';
 import communityRoutes from './routes/communities.js';
 import oauthRoutes from './routes/oauth.js';
+import whatsappRoutes from './routes/whatsapp.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -61,7 +62,7 @@ export async function buildApp({ logger = { level: config.logLevel } } = {}) {
   await app.register(rateLimit, { max: 300, timeWindow: '1 minute', allowList: (req) => !/^\/(api|auth|mcp|oauth|\.well-known)\b/.test(req.url) });
 
   await app.register(authRoutes); await app.register(passkeyRoutes); await app.register(oidcRoutes);
-  await app.register(meRoutes); await app.register(groupRoutes); await app.register(adminRoutes); await app.register(mcpRoutes); await app.register(receiptRoutes); await app.register(communityRoutes); await app.register(oauthRoutes);
+  await app.register(meRoutes); await app.register(groupRoutes); await app.register(adminRoutes); await app.register(mcpRoutes); await app.register(receiptRoutes); await app.register(communityRoutes); await app.register(oauthRoutes); await app.register(whatsappRoutes);
 
   // Service Worker versioned by a hash of public/ + shared/: every app change invalidates the offline cache. The shell list is generated, not hand-maintained.
   const walk = (d) => fs.readdirSync(path.join(root, d), { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => path.join(f.parentPath, f.name)).sort();
@@ -82,6 +83,6 @@ export async function buildApp({ logger = { level: config.logLevel } } = {}) {
   const noCache = (res, p) => { if (/(sw\.js|index\.html|\.webmanifest)$/.test(p)) res.header('cache-control', 'no-cache'); };
   await app.register(fstatic, { root: path.join(root, 'public'), setHeaders: noCache });
   await app.register(fstatic, { root: path.join(root, 'shared'), prefix: '/shared/', decorateReply: false, setHeaders: noCache }); // the same financial module in the browser
-  app.setNotFoundHandler((req, reply) => (/^\/(api|mcp|auth|oauth|\.well-known)\b/.test(req.url) || /\.[a-z0-9]{1,8}(\?.*)?$/i.test(req.url) ? reply.code(404).send({ error: 'Not found' }) : reply.sendFile('index.html')));
+  app.setNotFoundHandler((req, reply) => (/^\/(api|mcp|auth|oauth|webhooks|\.well-known)\b/.test(req.url) || /\.[a-z0-9]{1,8}(\?.*)?$/i.test(req.url) ? reply.code(404).send({ error: 'Not found' }) : reply.sendFile('index.html')));
   return app;
 }

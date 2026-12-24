@@ -25,7 +25,7 @@ export function exportUserData(user) {
   return {
     exported_at: new Date().toISOString(),
     channels: db.prepare('SELECT channel,destination,verified,enabled FROM alert_channels WHERE user_id=?').all(user.id),
-    profile: { id: user.id, username: user.username, email: user.email, phone: user.phone, email_verified: !!user.email_verified, display_name: user.display_name, currency: user.currency, created_at: user.created_at },
+    profile: { id: user.id, username: user.username, email: user.email, phone: user.phone, email_verified: !!user.email_verified, phone_verified: !!user.phone_verified, display_name: user.display_name, currency: user.currency, created_at: user.created_at },
     passkeys: db.prepare('SELECT name,created_at FROM passkeys WHERE user_id=?').all(user.id),
     api_tokens: db.prepare('SELECT name,created_at,last_used,expires_at FROM api_tokens WHERE user_id=?').all(user.id),
     notifications: db.prepare('SELECT type,title,body,created_at FROM notifications WHERE user_id=?').all(user.id),

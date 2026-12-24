@@ -656,5 +656,13 @@
  "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "ส่งรหัสยืนยัน การกู้คืนรหัสผ่าน และการแจ้งเตือนทางอีเมล หากใช้ Resend โดเมนของผู้ส่งต้องได้รับการยืนยันที่นั่น หากใช้ Gmail ให้ใช้ smtp.gmail.com พอร์ต 587 และรหัสผ่านสำหรับแอป",
  "SMTP server": "เซิร์ฟเวอร์ SMTP",
  "Port": "พอร์ต",
- "API key or password": "คีย์ API หรือรหัสผ่าน"
+ "API key or password": "คีย์ API หรือรหัสผ่าน",
+ "Confirm phone": "ยืนยันหมายเลขโทรศัพท์",
+ "Open WhatsApp and send the message without changing it. The number you send it from will be saved in your profile. The code lasts 10 minutes.": "เปิด WhatsApp แล้วส่งข้อความโดยไม่ต้องแก้ไข หมายเลขที่คุณใช้ส่งจะถูกบันทึกในโปรไฟล์ รหัสใช้ได้ 10 นาที",
+ "Open WhatsApp": "เปิด WhatsApp",
+ "Confirm my phone for @{username} in BoteSplit. Code: {code}": "ยืนยันโทรศัพท์ของฉันสำหรับ @{username} ใน BoteSplit รหัส: {code}",
+ "Confirm phones with WhatsApp": "ยืนยันหมายเลขโทรศัพท์ด้วย WhatsApp",
+ "People send a one-time code from their own WhatsApp to this number. It needs a WAHA server linked to it. WAHA is not official and WhatsApp may block numbers that use it.": "แต่ละคนส่งรหัสแบบใช้ครั้งเดียวจาก WhatsApp ของตนมายังหมายเลขนี้ ต้องมีเซิร์ฟเวอร์ WAHA ที่เชื่อมกับหมายเลขนี้ WAHA ไม่ใช่ผลิตภัณฑ์ทางการ และ WhatsApp อาจบล็อกหมายเลขที่ใช้งาน",
+ "WhatsApp number": "หมายเลข WhatsApp",
+ "Add this webhook in WAHA for the <code>message</code> event, with this HMAC key.": "เพิ่มเว็บฮุกนี้ใน WAHA สำหรับเหตุการณ์ <code>message</code> ด้วยคีย์ HMAC นี้"
 }

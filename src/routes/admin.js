@@ -8,6 +8,7 @@ import { bad, notFound } from '../lib/errors.js';
 import { parse, z, text } from '../lib/validate.js';
 import { requireAdmin, validatePassword, setPassword, registrationOpen, throttle } from '../services/auth.js';
 import { mailConfig, send } from '../services/channels.js';
+import { whatsappConfig } from '../services/whatsapp.js';
 import { translatorFor } from '../lib/i18n.js';
 import { loadGroup, groupData } from '../services/groups.js';
 import { enabledTypes, NOTIF_TYPES } from '../services/notify.js';
@@ -145,6 +146,16 @@ export default async function adminRoutes(app) {
     try { await send('email', a.email, translatorFor(a.locale).t('Email delivery works.')); } catch { throw bad('Delivery failed. Check the address and try again.'); }
     return { email: a.email };
   });
+
+  // ---- Phone confirmation by inbound WhatsApp message (WAHA webhook). The HMAC key is generated here and shown once. ----
+  app.get('/api/admin/whatsapp', async (req) => { requireAdmin(req); return { number: whatsappConfig()?.number || '' }; });
+  app.put('/api/admin/whatsapp', async (req) => {
+    const a = requireAdmin(req); const { number } = parse(z.object({ number: z.string().trim().transform((v) => v.replace(/[ ()-]/g, '')).pipe(z.string().regex(/^\+[1-9]\d{6,14}$/)) }), req.body);
+    const old = whatsappConfig(); const key = old ? undefined : rand(32);
+    setSetting('whatsapp_confirm', { number, api_key_enc: old ? old.api_key_enc : encryptSecret(key) });
+    audit('admin.whatsapp.update', { req, user: a }); return { number, key, url: `${origin(req)}/webhooks/whatsapp` };
+  });
+  app.delete('/api/admin/whatsapp', async (req) => { const a = requireAdmin(req); setSetting('whatsapp_confirm', null); db.prepare('DELETE FROM phone_challenges').run(); audit('admin.whatsapp.delete', { req, user: a }); return { number: '' }; });
 
   app.get('/api/admin/audit', async (req) => { requireAdmin(req); return db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 200').all(); });
 }

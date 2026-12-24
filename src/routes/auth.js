@@ -15,6 +15,7 @@ import { isCountry } from '../../shared/countries.js';
 import { effectiveMethods } from '../../shared/payment-methods.js';
 import { paymentConfig } from '../services/ledger.js';
 import { aiConfig } from '../services/ai.js';
+import { whatsappConfig } from '../services/whatsapp.js';
 import { setSetting } from '../db/index.js';
 
 const authLimit = { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } };
@@ -33,6 +34,7 @@ export default async function authRoutes(app) {
     country: paymentConfig().country,
     payment_methods: effectiveMethods(paymentConfig()),
     ai_receipts: !!aiConfig().enabled,
+    whatsapp_confirm: !!whatsappConfig(),
     version: process.env.APP_VERSION || undefined,
   }));
 

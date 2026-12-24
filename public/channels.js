@@ -39,6 +39,27 @@ function request(channel, done, bot) {
   });
 }
 
+/** The person sends a one-time code from their own WhatsApp; this window waits until the server has seen it. */
+export function phoneStatus() {
+  if (!state.config.whatsapp_confirm && !state.user.phone_verified) return '';
+  return `<div class="channel"><div class="grow small muted">${esc(state.user.phone_verified ? t('Verified') : t('Not verified'))}</div>
+    ${state.config.whatsapp_confirm && !state.user.phone_verified ? `<button type="button" class="sm ghost" id="wa-confirm">${esc(t('Confirm phone'))}</button>` : ''}</div>`;
+}
+const confirmPhone = (done) => guard(async () => {
+  const { url } = await api('POST', '/api/me/phone/whatsapp');
+  modal(t('Confirm phone'), `<p>${esc(t('Open WhatsApp and send the message without changing it. The number you send it from will be saved in your profile. The code lasts 10 minutes.'))}</p>
+    <a class="btn block" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t('Open WhatsApp'))}</a>`, (b, close) => {
+    const until = Date.now() + 10 * 60e3;
+    const timer = setInterval(async () => {
+      if (!b.isConnected || Date.now() > until) return clearInterval(timer);
+      if (document.hidden) return;
+      const me = await api('GET', '/api/me').catch(() => null);
+      if (!me?.phone_verified || !b.isConnected) return;
+      clearInterval(timer); state.user = me; close(); toast(t('Verified')); done();
+    }, 3000);
+  });
+});
+
 export function inviteVerification() {
   if (state.config.channels?.email && state.user.email && !state.user.email_verified) request('email', () => {}, '');
 }
@@ -58,6 +79,7 @@ export function channelPanel({ available, items }) {
     }).join('')}</section>`;
 }
 export function bindChannels(channels, route) {
+  $('#wa-confirm')?.addEventListener('click', confirmPhone(route));
   $$('[data-request]').forEach((el) => { el.onclick = () => request(el.dataset.request, route, channels.bot); });
   $$('[data-code]').forEach((el) => { el.onclick = () => enterCode(el.dataset.code, route); });
   $$('[data-channel]').forEach((el) => {

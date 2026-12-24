@@ -58,7 +58,7 @@ export function requireUser(req) {
 }
 export function requireAdmin(req) { const u = requireUser(req); if (u.role !== 'admin') throw forbidden('Administrators only'); return u; }
 
-export const publicUser = (u) => ({ id: u.id, username: u.username, email: u.email, phone: u.phone, email_verified: !!u.email_verified, display_name: u.display_name, color: u.color, currency: u.currency, theme: u.theme, locale_pref: u.locale_pref, locale: u.locale, role: u.role, has_password: !!u.password_hash });
+export const publicUser = (u) => ({ id: u.id, username: u.username, email: u.email, phone: u.phone, email_verified: !!u.email_verified, phone_verified: !!u.phone_verified, display_name: u.display_name, color: u.color, currency: u.currency, theme: u.theme, locale_pref: u.locale_pref, locale: u.locale, role: u.role, has_password: !!u.password_hash });
 
 // ---- Password policy (NIST SP 800-63B): length, no composition rules, common-password list ----
 const COMMON = new Set(['password', 'password1', '123456789', '1234567890', 'qwertyuiop', 'contraseña', 'contrasena', 'abcdefghij', 'iloveyou12', 'letmein123', 'admin12345', 'welcome123', '0123456789', '1q2w3e4r5t', 'qwerty12345', 'passw0rd123', 'contraseña1', 'contrasena1', 'changeme123', 'botesplit12345']);

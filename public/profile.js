@@ -1,4 +1,4 @@
-import { phoneField, channelPanel, bindChannels } from './channels.js';
+import { phoneField, phoneStatus, channelPanel, bindChannels } from './channels.js';
 import { $, $$, esc, state, api, toast, modal, confirmBox, guard, applyTheme, passkeysSupported, registerPasskey, enablePush, disablePush, pushActive, install, isStandalone, isIOS, avatar } from './ui.js';
 import { counts, wipeLocal } from './store.js';
 import { t, setLocale, getLocale, LOCALES, fmtDateTime } from './i18n.js';
@@ -14,6 +14,7 @@ export async function profileView({ shell, loading, route }) {
       <label>${esc(t('Email'))}</label><input name="email" type="email" value="${esc(u.email || '')}" autocomplete="email">
       ${u.has_password ? `<div id="confirm-email" hidden><label>${esc(t('Current password'))}<input type="password" name="current" autocomplete="current-password" maxlength="128" disabled></label></div>` : ''}
       ${phoneField(u.phone)}
+      ${phoneStatus()}
       <label>${esc(t('Language'))}</label><select name="locale_pref"><option value="auto">${esc(t('Automatic (device language)'))}</option>${LOCALES.map((l) => `<option value="${l.code}">${esc(l.name)}</option>`).join('')}</select>
       <div class="row"><div class="grow"><label>${esc(t('Default currency'))}</label><input name="currency" value="${esc(u.currency)}" maxlength="3" style="text-transform:uppercase"></div>
       <div class="grow"><label>${esc(t('Theme'))}</label><select name="theme"><option value="auto">${esc(t('Automatic'))}</option><option value="light">${esc(t('Light'))}</option><option value="dark">${esc(t('Dark'))}</option></select></div>

@@ -662,5 +662,13 @@
  "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "تصدیقی کوڈ، پاس ورڈ کی بحالی اور ای میل الرٹس بھیجتا ہے۔ Resend کے لیے بھیجنے والے کا ڈومین وہاں تصدیق شدہ ہونا چاہیے۔ Gmail کے لیے smtp.gmail.com، پورٹ 587 اور ایپ پاس ورڈ استعمال کریں۔",
  "SMTP server": "SMTP سرور",
  "Port": "پورٹ",
- "API key or password": "API کلید یا پاس ورڈ"
+ "API key or password": "API کلید یا پاس ورڈ",
+ "Confirm phone": "فون کی تصدیق کریں",
+ "Open WhatsApp and send the message without changing it. The number you send it from will be saved in your profile. The code lasts 10 minutes.": "واٹس ایپ کھولیں اور پیغام بغیر تبدیلی کے بھیجیں۔ جس نمبر سے آپ بھیجیں گے وہ آپ کے پروفائل میں محفوظ ہو جائے گا۔ کوڈ 10 منٹ تک کارآمد ہے۔",
+ "Open WhatsApp": "واٹس ایپ کھولیں",
+ "Confirm my phone for @{username} in BoteSplit. Code: {code}": "میں BoteSplit میں @{username} کے لیے اپنے فون کی تصدیق کرتا/کرتی ہوں۔ کوڈ: {code}",
+ "Confirm phones with WhatsApp": "واٹس ایپ سے فون کی تصدیق",
+ "People send a one-time code from their own WhatsApp to this number. It needs a WAHA server linked to it. WAHA is not official and WhatsApp may block numbers that use it.": "ہر شخص اپنے واٹس ایپ سے اس نمبر پر ایک بار استعمال ہونے والا کوڈ بھیجتا ہے۔ اس کے لیے اس سے منسلک WAHA سرور درکار ہے۔ WAHA سرکاری نہیں اور واٹس ایپ اسے استعمال کرنے والے نمبر بلاک کر سکتا ہے۔",
+ "WhatsApp number": "واٹس ایپ نمبر",
+ "Add this webhook in WAHA for the <code>message</code> event, with this HMAC key.": "WAHA میں <code>message</code> ایونٹ کے لیے یہ ویب ہک اس HMAC کلید کے ساتھ شامل کریں۔"
 }
