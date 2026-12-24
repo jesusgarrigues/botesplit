@@ -117,3 +117,17 @@ test('notifications are generated in each recipient\'s own language, whatever la
   const ja = (await bob.get('/api/notifications')).body.items.find((n) => n.type === 'expense_added' && n.title.endsWith('Dinner'));
   assert.match(fr.body, /a ajouté une dépense/); assert.match(ja.body, /支出を追加しました/);
 });
+
+test('backup includes receipt bytes, refuses overwrites and detects a damaged copy', async () => {
+  const { backup, verify } = await import('../../src/backup.js');
+  const fs = await import('node:fs');
+  const root = process.env.DATA_DIR;
+  const dir = root + '/snapshot';
+  const count = backup(root, dir);
+  assert.ok(count > 0);
+  assert.equal(verify(dir), count);
+  assert.throws(() => backup(root, dir), /EEXIST/);
+  const receipts = dir + '/receipts/';
+  fs.writeFileSync(receipts + fs.readdirSync(receipts)[0], 'bad');
+  assert.throws(() => verify(dir), /Invalid receipt/);
+});
