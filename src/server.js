@@ -1,3 +1,4 @@
+import { runScheduled } from './services/plans.js';
 import { buildApp } from './app.js';
 import { config } from './config.js';
 import { db, getMeta, setMeta } from './db/index.js';
@@ -11,6 +12,12 @@ import { purgeReceipts } from './services/receipts.js';
 
 const app = await buildApp();
 const fm = (c, cur, loc = 'en') => new Intl.NumberFormat(loc, { style: 'currency', currency: cur }).format(c / 100);
+
+function processSchedules() {
+  try { runScheduled(); } catch (error) { app.log.error(error); }
+}
+processSchedules();
+setInterval(processSchedules, 60000).unref();
 
 // Weekly summary and reminders (only if the administrator enables those notifications).
 async function weeklyJobs() {

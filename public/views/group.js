@@ -1,3 +1,4 @@
+import { plansPanel, bindPlans } from './plans.js';
 import { meter, budgetPanel, editBudget } from './budget.js';
 import { insights, bindInsights } from './insights.js';
 import { matchExpense } from '/shared/insights.js';
@@ -80,11 +81,12 @@ export async function groupView(id, { shell, loading, setRefresh }) {
         <div class="row"><button class="grow" id="dep">${icon('plus')} ${esc(t('Deposit'))}</button><button class="ghost grow" id="wd">${esc(t('Withdraw'))}</button></div>
         <button class="ghost block" id="add">${icon('plus')} ${esc(t('Expense'))} · ${esc(poolName())}</button>
       </div>`}
+      ${plansPanel(v, isAdmin && !g.archived && !stale, true)}
       <div class="card"><h3>${esc(t('Contributed by each member'))}</h3>${v.members.map((m) => `<div class="row sb" style="padding:6px 0"><span>${esc(m.name)}</span><span class="amount">${money(m.deposits - m.withdrawals, cur)}</span></div>`).join('')}</div>
       <div class="card"><h3>${esc(t('Movements'))}</h3>${v.pool_moves.length ? v.pool_moves.map((p) => `<div class="item static"><div class="grow"><b>${esc(nameOf(p.member_id))}</b> ${esc(p.kind === 'deposit' ? t('deposited') : t('withdrew'))} ${p._pending ? pendingChip() : ''}<div class="muted small">${fmtDate(p.date)}${p.note ? ` · ${esc(p.note)}` : ''}</div></div>
         <span class="amount ${p.kind === 'deposit' ? 'pos' : 'neg'}">${p.kind === 'deposit' ? '+' : '−'}${money(p.amount, cur)}</span><button class="icon" data-del-p="${esc(p.id)}" aria-label="${esc(t('Delete movement'))}">🗑️</button></div>`).join('') : `<p class="muted">${esc(t('No movements.'))}</p>`}</div>`,
     summary: () => { const bars = (rows, label) => { const max = Math.max(1, ...rows.map((r) => r.total)); return rows.length ? rows.map((r) => `<div style="margin:8px 0"><div class="row sb"><span>${label(r)}</span><span class="amount">${money(r.total, cur)}</span></div><div class="bar" aria-hidden="true"><i style="width:${(r.total / max) * 100}%"></i></div></div>`).join('') : `<span class="muted">${esc(t('No data'))}</span>`; };
-      return `${budgetPanel(v, isAdmin && !g.archived)}${insights(v)}<div class="card"><h3>${esc(t('By category'))}</h3>${bars(v.summary.byCategory, (r) => `${CAT_ICON[r.category] || ''} ${esc(catNames[r.category] || r.category)}`)}</div><div class="card"><h3>${esc(t('By month'))}</h3>${bars(v.summary.byMonth, (r) => esc(r.month))}</div>
+      return `${budgetPanel(v, isAdmin && !g.archived)}${plansPanel(v, isAdmin && !g.archived && !stale, false)}${insights(v)}<div class="card"><h3>${esc(t('By category'))}</h3>${bars(v.summary.byCategory, (r) => `${CAT_ICON[r.category] || ''} ${esc(catNames[r.category] || r.category)}`)}</div><div class="card"><h3>${esc(t('By month'))}</h3>${bars(v.summary.byMonth, (r) => esc(r.month))}</div>
         <div class="card"><h3>${esc(t('Who paid'))}</h3>${bars(v.summary.byPayer, (r) => esc(r.pool ? poolName() : r.name))}</div><div class="card"><h3>${esc(t('Who consumed'))}</h3>${bars(v.summary.byConsumer, (r) => esc(r.name))}</div>`; },
     members: () => `<div class="card">${v.members.map((m) => { const can = isAdmin || m.id === data.me; const tag = can ? 'button' : 'div'; return `<${tag} class="item ${can ? '' : 'static'}" ${can ? `data-mem="${m.id}"` : ''}>${avatar(m.name, m.color)}<span class="grow"><b>${esc(m.name)}</b>${m.id === data.me ? ` ${esc(t('(you)'))}` : ''}
         <span class="muted small" style="display:block">${esc(m.role === 'owner' ? t('Owner') : m.role === 'admin' ? t('Administrator') : t('Member'))}${m.user_id ? '' : ` · ${esc(t('no account'))}`}</span></span>${can ? '<span class="muted" aria-hidden="true">⋯</span>' : ''}</${tag}>`; }).join('')}</div>
@@ -143,6 +145,7 @@ export async function groupView(id, { shell, loading, setRefresh }) {
     $('#budget-link')?.addEventListener('click', () => selectTab('summary'));
     $('#edit-budget')?.addEventListener('click', () => editBudget(g, refresh));
     if (gTab === 'summary') bindInsights(v);
+    if (gTab === 'summary' || gTab === 'fund') bindPlans(v, refresh);
     const active = $('.tabs .on');
     if (active) active.parentElement.scrollLeft += active.getBoundingClientRect().left - active.parentElement.getBoundingClientRect().left - (active.parentElement.clientWidth - active.offsetWidth) / 2;
     $$('[data-tab]').forEach((b) => { b.onclick = () => { selectTab(b.dataset.tab); };
