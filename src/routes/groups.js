@@ -7,12 +7,12 @@ import { requireUser } from '../services/auth.js';
 import { loadGroup, myMember, isGroupAdmin, requireGroupAdmin, memberIn, groupData } from '../services/groups.js';
 import { notify, groupUsers } from '../services/notify.js';
 import { linkMemberToCommunity, claimPerson } from '../services/communities.js';
-import { createGroup } from '../services/group-create.js';
+import { createGroup, budgets } from '../services/group-create.js';
 import { processOps, syncBody } from '../services/sync.js';
 
 export function groupSummary(g, userId) {
   const b = computeBalances(groupData(g.id)); const me = userId ? b.members.find((m) => m.user_id === userId) : null;
-  return { id: g.id, name: g.name, description: g.description, currency: g.currency, pool_enabled: !!g.pool_enabled, archived: !!g.archived, members: b.members.length, total_spent: b.totalSpent, my_balance: me ? me.net : null, pool_balance: b.pool.balance };
+  return { id: g.id, budgets: JSON.parse(g.budgets), name: g.name, description: g.description, currency: g.currency, pool_enabled: !!g.pool_enabled, archived: !!g.archived, members: b.members.length, total_spent: b.totalSpent, my_balance: me ? me.net : null, pool_balance: b.pool.balance };
 }
 
 export default async function groupRoutes(app) {
@@ -31,9 +31,9 @@ export default async function groupRoutes(app) {
   });
   app.patch('/api/groups/:id', async (req) => {
     const u = requireUser(req); const g = loadGroup(Number(req.params.id)); requireGroupAdmin(g.id, u);
-    const b = parse(z.object({ name: text(80, { min: 1 }), description: text(300), pool_enabled: z.boolean(), archived: z.boolean() }).partial(), req.body);
+    const b = parse(z.object({ budgets, name: text(80, { min: 1 }), description: text(300), pool_enabled: z.boolean(), archived: z.boolean() }).partial(), req.body);
     const n = { ...g, ...b, pool_enabled: b.pool_enabled ?? !!g.pool_enabled, archived: b.archived ?? !!g.archived };
-    db.prepare('UPDATE groups SET name=?,description=?,pool_enabled=?,archived=? WHERE id=?').run(n.name, n.description, n.pool_enabled ? 1 : 0, n.archived ? 1 : 0, g.id);
+    db.prepare('UPDATE groups SET name=?,description=?,pool_enabled=?,archived=?,budgets=? WHERE id=?').run(n.name, n.description, n.pool_enabled ? 1 : 0, n.archived ? 1 : 0, b.budgets ? JSON.stringify(b.budgets) : g.budgets, g.id);
     return { ok: true };
   });
   app.post('/api/groups/:id/rotate-invite', async (req) => { const u = requireUser(req); const g = loadGroup(Number(req.params.id)); requireGroupAdmin(g.id, u); const code = rand(12); db.prepare('UPDATE groups SET invite_code=? WHERE id=?').run(code, g.id); return { invite_code: code }; });
