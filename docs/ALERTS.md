@@ -18,6 +18,17 @@ Without credentials the corresponding channel is shown as unavailable. Codes exp
 
 To validate delivery, use your own test account, request and confirm a code, opt in, and trigger an enabled event from a second test account. Check that opting out stops messages. Automated tests use simulated providers.
 
+## Confirm a phone number with WhatsApp
+
+Optional and off by default. In Profile, a person taps Confirm phone, their WhatsApp opens with a one-time code already written, and they send it. A [WAHA](https://waha.devlike.pro) server linked to your number reports the message to BoteSplit, which saves the sender's number as verified. BoteSplit never sends WhatsApp messages and does not hold a WAHA key.
+
+1. In Administration > Settings, save the number linked to WAHA. BoteSplit shows the webhook address and an HMAC key once.
+2. In WAHA, add that webhook to the session for the `message` event with `hmac.key`. Updating a session replaces its whole configuration and restarts it: keep the existing webhooks in the request.
+
+The webhook receives every incoming message of that session. BoteSplit checks the HMAC-SHA512 signature, looks for a valid code in private chats and discards everything else without storing or logging it. Prefer a number that is not used for private conversations. Codes last ten minutes and work once. Removing the setting and saving it again creates a new key.
+
+This proves control of the WhatsApp account registered with that number, not possession of the SIM card. WAHA is not an official WhatsApp product and WhatsApp may block numbers that use it.
+
 ## Email from the administration panel
 
 Administration > Settings > Email stores the email provider and the sender address without touching the server or restarting. Choose Resend (API key) or SMTP (server, port, username and password). SMTP always requires TLS with a valid certificate. The key or password is encrypted at rest with the installation key (`BOTESPLIT_SECRET_KEY` or `secret.key` in the data directory) and is never shown again. Values saved here take precedence over the environment variables. Removing them falls back to the environment. Changing the provider, SMTP server or username requires entering the key or password again.

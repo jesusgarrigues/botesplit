@@ -79,6 +79,7 @@ export function verifyCode(user, channel, code) {
   }
   db.prepare('UPDATE alert_channels SET verified=1,digest=NULL,expires=NULL WHERE user_id=? AND channel=?').run(user.id, channel);
   if (channel === 'email') db.prepare('UPDATE users SET email_verified=1 WHERE id=?').run(user.id);
+  if (channel === 'sms') db.prepare('UPDATE users SET phone_verified=1 WHERE id=?').run(user.id);
 }
 
 export function deliverAlerts(uid, locale) {

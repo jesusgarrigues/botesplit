@@ -656,5 +656,13 @@
  "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "Gửi mã xác minh, khôi phục mật khẩu và cảnh báo qua email. Với Resend, tên miền của người gửi phải được xác minh tại đó. Với Gmail, dùng smtp.gmail.com, cổng 587 và mật khẩu ứng dụng.",
  "SMTP server": "Máy chủ SMTP",
  "Port": "Cổng",
- "API key or password": "Khóa API hoặc mật khẩu"
+ "API key or password": "Khóa API hoặc mật khẩu",
+ "Confirm phone": "Xác nhận số điện thoại",
+ "Open WhatsApp and send the message without changing it. The number you send it from will be saved in your profile. The code lasts 10 minutes.": "Mở WhatsApp và gửi tin nhắn mà không chỉnh sửa. Số bạn dùng để gửi sẽ được lưu trong hồ sơ. Mã có hiệu lực 10 phút.",
+ "Open WhatsApp": "Mở WhatsApp",
+ "Confirm my phone for @{username} in BoteSplit. Code: {code}": "Tôi xác nhận số điện thoại cho @{username} trên BoteSplit. Mã: {code}",
+ "Confirm phones with WhatsApp": "Xác nhận số điện thoại bằng WhatsApp",
+ "People send a one-time code from their own WhatsApp to this number. It needs a WAHA server linked to it. WAHA is not official and WhatsApp may block numbers that use it.": "Mỗi người gửi mã dùng một lần từ WhatsApp của mình tới số này. Cần có máy chủ WAHA liên kết với số đó. WAHA không phải sản phẩm chính thức và WhatsApp có thể chặn các số dùng nó.",
+ "WhatsApp number": "Số WhatsApp",
+ "Add this webhook in WAHA for the <code>message</code> event, with this HMAC key.": "Thêm webhook này trong WAHA cho sự kiện <code>message</code>, với khóa HMAC này."
 }

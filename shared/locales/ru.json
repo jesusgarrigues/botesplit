@@ -674,5 +674,13 @@
  "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "Отправляет коды подтверждения, письма для восстановления пароля и уведомления. Для Resend домен отправителя должен быть там подтверждён. Для Gmail используйте smtp.gmail.com, порт 587 и пароль приложения.",
  "SMTP server": "SMTP-сервер",
  "Port": "Порт",
- "API key or password": "Ключ API или пароль"
+ "API key or password": "Ключ API или пароль",
+ "Confirm phone": "Подтвердить телефон",
+ "Open WhatsApp and send the message without changing it. The number you send it from will be saved in your profile. The code lasts 10 minutes.": "Откройте WhatsApp и отправьте сообщение без изменений. Номер, с которого вы его отправите, сохранится в профиле. Код действует 10 минут.",
+ "Open WhatsApp": "Открыть WhatsApp",
+ "Confirm my phone for @{username} in BoteSplit. Code: {code}": "Подтверждаю свой телефон для @{username} в BoteSplit. Код: {code}",
+ "Confirm phones with WhatsApp": "Подтверждение телефонов через WhatsApp",
+ "People send a one-time code from their own WhatsApp to this number. It needs a WAHA server linked to it. WAHA is not official and WhatsApp may block numbers that use it.": "Каждый отправляет одноразовый код из своего WhatsApp на этот номер. Нужен связанный с ним сервер WAHA. WAHA — неофициальный продукт, и WhatsApp может блокировать номера, которые его используют.",
+ "WhatsApp number": "Номер WhatsApp",
+ "Add this webhook in WAHA for the <code>message</code> event, with this HMAC key.": "Добавьте этот вебхук в WAHA для события <code>message</code> с этим ключом HMAC."
 }

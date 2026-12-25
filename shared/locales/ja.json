@@ -656,5 +656,13 @@
  "Sends verification codes, password recovery and email alerts. With Resend, the sender’s domain must be verified there. With Gmail, use smtp.gmail.com, port 587 and an app password.": "確認コード、パスワードの再設定、メール通知を送信します。Resend の場合、送信元のドメインが認証済みである必要があります。Gmail の場合は smtp.gmail.com、ポート 587、アプリ パスワードを使用してください。",
  "SMTP server": "SMTP サーバー",
  "Port": "ポート",
- "API key or password": "API キーまたはパスワード"
+ "API key or password": "API キーまたはパスワード",
+ "Confirm phone": "電話番号を確認",
+ "Open WhatsApp and send the message without changing it. The number you send it from will be saved in your profile. The code lasts 10 minutes.": "WhatsApp を開き、メッセージを変更せずに送信してください。送信元の番号がプロフィールに保存されます。コードの有効期限は 10 分です。",
+ "Open WhatsApp": "WhatsApp を開く",
+ "Confirm my phone for @{username} in BoteSplit. Code: {code}": "BoteSplit の @{username} の電話番号を確認します。コード: {code}",
+ "Confirm phones with WhatsApp": "WhatsApp で電話番号を確認",
+ "People send a one-time code from their own WhatsApp to this number. It needs a WAHA server linked to it. WAHA is not official and WhatsApp may block numbers that use it.": "各自が自分の WhatsApp からこの番号に使い捨てコードを送信します。この番号にリンクされた WAHA サーバーが必要です。WAHA は公式製品ではなく、使用する番号が WhatsApp にブロックされる可能性があります。",
+ "WhatsApp number": "WhatsApp 番号",
+ "Add this webhook in WAHA for the <code>message</code> event, with this HMAC key.": "WAHA で <code>message</code> イベント用にこの Webhook を、この HMAC キーとともに追加してください。"
 }

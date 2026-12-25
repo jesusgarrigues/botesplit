@@ -12,7 +12,7 @@ export async function adminView({ shell, loading, route }) {
   if (tab === 'overview') data.s = await api('GET', '/api/admin/stats');
   if (tab === 'groups') data.g = await api('GET', '/api/admin/groups');
   if (tab === 'users') data.u = await api('GET', '/api/admin/users');
-  if (tab === 'settings') [data.set, data.mail] = await Promise.all([api('GET', '/api/admin/settings'), api('GET', '/api/admin/mail')]);
+  if (tab === 'settings') [data.set, data.mail, data.wa] = await Promise.all([api('GET', '/api/admin/settings'), api('GET', '/api/admin/mail'), api('GET', '/api/admin/whatsapp')]);
   if (tab === 'payments') data.pm = await api('GET', '/api/admin/payment-methods');
   if (tab === 'receipts') [data.ai, data.ocr] = await Promise.all([api('GET', '/api/admin/ai'), api('GET', '/api/ocr/languages')]);
   if (tab === 'audit') data.a = await api('GET', '/api/admin/audit');
@@ -39,7 +39,10 @@ export async function adminView({ shell, loading, route }) {
       <label for="mkey">${esc(t('API key or password'))} ${data.mail.source === 'admin' ? `(${esc(t('leave empty to keep the current one'))})` : ''}</label><input id="mkey" name="api_key" type="password" autocomplete="off" maxlength="500" ${data.mail.source === 'admin' ? '' : 'required'}><p></p>
       <button class="block">${esc(t('Save'))}</button>
       ${data.mail.source ? `<p></p><button type="button" class="ghost block" id="mtest">${esc(t('Send a test email'))}</button>` : ''}
-      ${data.mail.source === 'admin' ? `<p></p><button type="button" class="danger block" id="mdel">${esc(t('Remove'))}</button>` : ''}</form>`; }
+      ${data.mail.source === 'admin' ? `<p></p><button type="button" class="danger block" id="mdel">${esc(t('Remove'))}</button>` : ''}</form>
+    <form id="waf" class="card"><h3>${esc(t('Confirm phones with WhatsApp'))}</h3><p class="muted small">${esc(t('People send a one-time code from their own WhatsApp to this number. It needs a WAHA server linked to it. WAHA is not official and WhatsApp may block numbers that use it.'))}</p>
+      <label for="wanum">${esc(t('WhatsApp number'))}</label><input id="wanum" name="number" type="tel" value="${esc(data.wa.number)}" maxlength="24" pattern="[+][0-9 ]{7,22}" placeholder="+34 612 345 678" required><p></p>
+      <button class="block">${esc(t('Save'))}</button>${data.wa.number ? `<p></p><button type="button" class="danger block" id="wadel">${esc(t('Remove'))}</button>` : ''}</form>`; }
   if (tab === 'payments') { const pm = data.pm; const custom = new Map(pm.custom.map((c) => [c.id, c.name])); const on = new Set(pm.enabled);
     body = `<div class="card"><h3>${esc(t('Installation country'))}</h3><p class="muted small">${esc(t('By default, payments can be recorded with cash, bank transfer and the apps used in this country. You can enable more or add your own.'))}</p>
       <select id="country" aria-label="${esc(t('Installation country'))}"><option value="">${esc(t('Not set (generic methods)'))}</option>${COUNTRIES.map((c) => ({ c, n: countryName(c) })).sort((a, b) => a.n.localeCompare(b.n)).map(({ c, n }) => `<option value="${c}" ${pm.country === c ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
@@ -92,6 +95,12 @@ export async function adminView({ shell, loading, route }) {
     await api('PUT', '/api/admin/mail', { type: f.get('type'), from: f.get('from'), ...(smtp ? { host: f.get('host'), port: Number(f.get('port')), user: f.get('user') } : {}), ...(f.get('api_key') ? { api_key: f.get('api_key') } : {}) }); state.config = null; toast(t('Settings saved')); route(); }));
   $('#mtest')?.addEventListener('click', guard(async () => { const r = await api('POST', '/api/admin/mail/test'); toast(t('Test email sent to {email}', { email: r.email })); }));
   $('#mdel')?.addEventListener('click', guard(async () => { if (await confirmBox(t('Remove') + ' · ' + t('Email') + '?')) { await api('DELETE', '/api/admin/mail'); state.config = null; route(); } }));
+
+  $('#waf')?.addEventListener('submit', guard(async (e) => { e.preventDefault();
+    const r = await api('PUT', '/api/admin/whatsapp', { number: e.target.number.value }); state.config = null; toast(t('Settings saved')); route();
+    if (r.key) modal(t('Confirm phones with WhatsApp'), `<p>${t('Add this webhook in WAHA for the <code>message</code> event, with this HMAC key.')}</p><p class="warn"><b>${esc(t('It is only shown now.'))}</b></p>
+      <pre>${esc(r.url)}</pre><pre>${esc(r.key)}</pre><p class="small"><a href="https://waha.devlike.pro/docs/how-to/events/" target="_blank" rel="noopener noreferrer">WAHA · Webhooks</a></p>`); }));
+  $('#wadel')?.addEventListener('click', guard(async () => { if (await confirmBox(t('Remove') + ' · WhatsApp?')) { await api('DELETE', '/api/admin/whatsapp'); state.config = null; route(); } }));
 
   if (tab === 'payments') {
     let custom = [...data.pm.custom];
