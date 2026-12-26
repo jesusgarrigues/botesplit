@@ -245,3 +245,33 @@ button[hidden]{display:none}
 .tile-balances>div{display:grid;gap:4px;align-content:space-between}
 .tile-balances>div:last-child{text-align:end}
 .fund-tile{background:linear-gradient(125deg,#15bb8414,transparent 70%),var(--card);border-inline-start:4px solid var(--pri)}
+
+/* Wallet shortcuts and spending limits */
+.wallet-shortcuts{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:6px;margin-block:0 24px}
+.wallet-shortcuts button,.wallet-shortcuts #quick-add{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;line-height:1.24;font-size:.81rem;font-weight:600;overflow-wrap:anywhere;white-space:normal;width:100%;margin:0;padding:2px;background:transparent;color:var(--text);box-shadow:none;border-radius:14px}
+.wallet-shortcuts svg{box-sizing:content-box;background:var(--card);color:var(--pri);padding:13px;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);flex:none}
+.wallet-shortcuts button:first-child svg{background:#08645c;color:white;border-color:#08645c}
+.wallet-shortcuts button:active svg{transform:scale(.94)}
+.budget-field{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.93rem;margin-block:10px}
+.budget-field input{width:46%;min-width:0;margin:0;text-align:end;font-variant-numeric:tabular-nums}
+.budget-field span{overflow-wrap:anywhere}
+#limits h3{margin-top:22px}
+#limits button{position:sticky;bottom:0}
+.budget-link,.budget-panel,.group-tile{border-radius:20px}
+button.budget-link{display:block;width:100%;background:var(--card);color:var(--text);font-size:.92rem;font-weight:400;text-align:start;padding:14px 18px}
+.budget-panel h3{margin:0}
+.budget-meter{display:grid;gap:7px;min-width:0;font-size:.82rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+.group-tile .budget-meter,.budget-panel .budget-meter{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.budget-meter>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.budget-meter b{color:var(--text);font-size:.91rem}
+.budget-meter strong{color:var(--pri)}
+.budget-meter.over strong{color:var(--neg)}
+.budget-meter progress{appearance:none;display:block;width:100%;height:7px;border:0;border-radius:20px;overflow:hidden;background:var(--line);--fill:var(--pri)}
+.budget-meter.over progress{--fill:var(--neg)}
+.budget-meter progress::-webkit-progress-bar{background:var(--line)}
+.budget-meter progress::-webkit-progress-value{background:var(--fill);border-radius:20px}
+.budget-meter progress::-moz-progress-bar{background:var(--fill);border-radius:20px}
+@media(prefers-reduced-motion:no-preference){
+ .wallet-shortcuts svg{transition:transform .15s ease}
+ .budget-meter progress::-webkit-progress-value{transition:width .25s ease}
+}

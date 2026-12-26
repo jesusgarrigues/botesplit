@@ -1,3 +1,4 @@
+import { budgetField, readBudgets } from './budget.js';
 // Creating groups and communities. The default currency is the one of the country the user is in right now (time zone based).
 import { $, esc, state, api, modal, guard } from '../ui.js';
 import { t, countryName } from '../i18n.js';
@@ -21,11 +22,12 @@ export function newGroupModal({ communities = [], fixed = null, onDone }) {
     </fieldset><label>${esc(t('Name'))}</label><input name="name" required maxlength="80" placeholder="${esc(t('Lisbon trip, Flat, Christmas dinner…'))}">
     <label>${esc(t('Description (optional)'))}</label><input name="description" maxlength="300">
     <label>${esc(t('Currency'))}</label><input name="currency" value="${esc(s.currency)}" maxlength="3" style="text-transform:uppercase" aria-describedby="chint"><p id="chint" class="muted small">${esc(hint(s))}</p>
+    ${budgetField()}
     ${!fixed && communities.length ? `<label>${esc(t('Community (optional)'))}</label><select name="community"><option value="">${esc(t('None'))}</option>${communities.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>` : ''}
     <p></p><button class="block">${esc(t('Create fund'))}</button></form>`, (b, close) => {
     $('form', b).onchange = (e) => { if (e.target.name !== 'mode') return; $('button.block', b).textContent = e.currentTarget.mode.value === 'fund' ? t('Create fund') : t('Create group'); };
     $('form', b).onsubmit = guard(async (e) => { e.preventDefault(); const f = new FormData(e.target); const community_id = fixed || Number(f.get('community')) || undefined;
-      const r = await api('POST', '/api/groups', { name: f.get('name'), description: f.get('description'), currency: String(f.get('currency')).toUpperCase(), pool_enabled: f.get('mode') === 'fund', community_id }); close(); onDone(r.id, f.get('mode')); });
+      const r = await api('POST', '/api/groups', { budgets: readBudgets(e.target), name: f.get('name'), description: f.get('description'), currency: String(f.get('currency')).toUpperCase(), pool_enabled: f.get('mode') === 'fund', community_id }); close(); onDone(r.id, f.get('mode')); });
   });
 }
 

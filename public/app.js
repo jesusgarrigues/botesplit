@@ -1,3 +1,4 @@
+import { meter } from './views/budget.js';
 import { recovery } from './recovery.js';
 import { phoneField, inviteVerification } from './channels.js';
 import { balancesByCurrency } from '/shared/finance.js';
@@ -127,10 +128,11 @@ async function groupsView() {
   shell(state.config.app_name, `${stale ? `<div class="card warn" role="status">📴 ${esc(t('Showing data saved on this device.'))}</div>` : ''}
     ${actions.length ? `<div class="card" role="region" aria-label="${esc(t('Proposed by an assistant'))}"><h3>🤖 ${esc(t('Proposed by an assistant'))}</h3>${actions.map((a) => `<div class="row sb" style="padding:6px 0"><span>${esc(a.summary)}<span class="muted small" style="display:block">${esc(a.app || '')}</span></span><span class="row"><button class="sm" data-act-ok="${a.id}">${esc(t('Confirm'))}</button><button class="ghost sm" data-act-no="${a.id}">${esc(t('Reject'))}</button></span></div>`).join('')}</div>` : ''}
     ${wallet(groups)}
-    ${groups.some(g => !g.archived) ? `<button id="quick-add" class="block">${icon('plus')} ${esc(t('Add'))}</button>` : ''}
-    <div class="wallet-actions">
-    <div class="row"><button class="grow" id="new">${icon('plus')} ${esc(t('Group or fund'))}</button><button class="ghost grow" id="join">${icon('link')} ${esc(t('Join with a code'))}</button></div>
-    <button class="ghost block" id="newc">${icon('home')} ${esc(t('New community'))}</button>
+    <div class="wallet-shortcuts">
+      ${groups.some(g => !g.archived) ? `<button id="quick-add">${icon('plus')}${esc(t('Add'))}</button>` : ''}
+      <button id="new">${icon('groups')}${esc(t('Group or fund'))}</button>
+      <button id="join">${icon('link')}${esc(t('Join with a code'))}</button>
+      <button id="newc">${icon('home')}${esc(t('New community'))}</button>
     </div>
     ${communities.length ? `<h2 class="section-title">${esc(t('Communities'))}</h2>${communities.map((c) => `<a href="#/c/${c.id}" class="card item" style="display:flex;color:inherit"><span class="cat" aria-hidden="true">${icon('home')}</span><span class="grow"><b>${esc(c.name)}</b> <span class="chip">${esc(c.currency)}</span><span class="muted small" style="display:block">${esc(tp('{count} group', '{count} groups', c.groups))} · ${esc(tp('{count} person', '{count} people', c.people))}</span></span></a>`).join('')}` : ''}
     <h2 class="section-title">${esc(t('Groups'))}</h2>
@@ -140,7 +142,8 @@ async function groupsView() {
       <b class="tile-title">${esc(g.name)}</b>
       <div class="tile-balances"><div><span class="small muted">${esc(g.pool_enabled ? t('Fund balance') : t('Total spent'))}</span>
         <b>${esc(fmtMoney(g.pool_enabled ? g.pool_balance : g.total_spent, g.currency))}</b></div>
-        <div><span class="small muted">${esc(t('Your balance'))}</span>${signed(g.my_balance, g.currency)}</div></div></a>`).join('')
+        <div><span class="small muted">${esc(t('Your balance'))}</span>${signed(g.my_balance, g.currency)}</div></div>
+      ${meter(g.budgets?.total, g.total_spent, g.currency)}</a>`).join('')
       : `<div class="empty card"><div class="cat">${icon('groups')}</div>${esc(t('You are not in any group yet.'))}<br>${esc(t('Create one or join with an invitation link.'))}</div>`}
     ${offerPk ? `<div class="card"><b>${icon('lock')} ${esc(t('Quick access'))}</b><p class="muted">${esc(t('Next time, sign in with your fingerprint or face, without typing the password.'))}</p><div class="row"><button id="pk-on" class="grow">${esc(t('Turn on'))}</button><button id="pk-no" class="ghost">${esc(t('Not now'))}</button></div></div>` : ''}
 `);

@@ -35,7 +35,7 @@ test('sign-up and creating a group (online)', async () => {
   await page.goto(BASE); await page.waitForSelector('#f'); await axe('sign-up');
   await page.fill('[name=username]', 'ana'); await page.fill('[name=display_name]', 'Ana'); await page.fill('[name=password]', PW); await page.click('#f button');
   await page.waitForSelector('.nav'); await axe('empty group list');
-  await page.click('#new'); await page.fill('.modal [name=name]', 'Trip'); await axe('new group dialog'); await page.click('.modal button.block');
+  await page.click('#new'); await page.fill('.modal [name=name]', 'Trip'); await page.fill('[data-budget=total]', '100,00'); await axe('new group dialog'); await page.click('.modal button.block');
   await page.waitForSelector('#dep'); // new common funds open at the first contribution
   await page.click('#add'); assert.equal(await page.inputValue('#ef [name=payer]'), 'pool'); await page.keyboard.press('Escape');
   await page.click('[data-tab=members]'); await page.click('#ghost'); await page.fill('.modal [name=name]', 'Luis'); await page.click('.modal button.block'); await page.waitForSelector('text=Luis');
@@ -52,6 +52,21 @@ test('sign-up and creating a group (online)', async () => {
   await axe('partial debt forgiveness'); await page.keyboard.press('Escape');
    await page.click('[data-tab=fund]'); await axe('fund'); await page.click('[data-tab=summary]'); await axe('summary'); await page.click('[data-tab=members]'); await axe('members'); await page.click('[data-tab=expenses]');
   assert.equal(await page.inputValue('#q'), 'Dinn'); await page.fill('#q', '');
+});
+
+test('budgets show remaining spending and overspending separately from the fund', async () => {
+  assert.match(await page.innerText('#budget-link'), /Remaining.*40.00/);
+  await page.click('#budget-link');
+  await page.click('#edit-budget');
+  await page.fill('#limits [data-budget=total]', '50');
+  await page.fill('#limits [data-budget=food]', '30');
+  await page.click('#limits button');
+  await page.waitForSelector('.budget-panel .over', { timeout: 5000 });
+  assert.match(await page.innerText('.budget-panel'), /Over budget.*10.00/);
+  assert.equal(await page.locator('.budget-panel progress').count(), 2);
+  await page.click('[data-tab=fund]');
+  assert.match(await page.innerText('.wallet .balance'), /0.00/);
+  await page.click('[data-tab=expenses]');
 });
 
 test('quick actions, duplicate cancellation, personal activity and CSV download', async () => {

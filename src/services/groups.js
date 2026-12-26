@@ -32,7 +32,7 @@ export function groupData(groupId) {
     sh.get(s.expense_id).push({ member_id: s.member_id, share: s.share });
   }
   return {
-    group: { id: g.id, name: g.name, description: g.description, currency: g.currency, pool_enabled: !!g.pool_enabled, archived: !!g.archived, invite_code: g.invite_code, owner_id: g.owner_id, community_id: g.community_id },
+    group: { id: g.id, budgets: JSON.parse(g.budgets), name: g.name, description: g.description, currency: g.currency, pool_enabled: !!g.pool_enabled, archived: !!g.archived, invite_code: g.invite_code, owner_id: g.owner_id, community_id: g.community_id },
     members,
     expenses: expenses.map((e) => ({ ...e, from_pool: !!e.from_pool, shares: sh.get(e.id) || [] })),
     pool_moves: db.prepare('SELECT * FROM pool_moves WHERE group_id=? ORDER BY date DESC, id DESC').all(groupId),

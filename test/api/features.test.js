@@ -131,3 +131,24 @@ test('backup includes receipt bytes, refuses overwrites and detects a damaged co
   fs.writeFileSync(receipts + fs.readdirSync(receipts)[0], 'bad');
   assert.throws(() => verify(dir), /Invalid receipt/);
 });
+
+test('budgets are optional group limits, editable only by administrators, and do not move funds', async () => {
+  const limits = { total: 13000, food: 4000 };
+  const id = (await ana.post('/api/groups', { name: 'Budget', budgets: limits })).body.id;
+  const path = '/api/groups/' + id;
+  const initial = (await ana.get(path + '/data')).body.group;
+  assert.deepEqual(initial.budgets, limits);
+  await bob.post('/api/join/' + initial.invite_code, {});
+  assert.equal((await bob.patch(path, { budgets: {} })).status, 403);
+  assert.equal((await eve.patch(path, { budgets: {} })).status, 404);
+  for (const budgets of [{ total: 0 }, { food: -1 }, { food: 1.5 }, { unknown: 1 }]) {
+    assert.equal((await ana.patch(path, { budgets })).status, 400);
+  }
+  await ana.patch(path, { name: 'Budget trip' });
+  const result = (await bob.get('/api/groups')).body.find(g => g.id === id);
+  assert.deepEqual(result.budgets, limits);
+  assert.equal(result.pool_balance, 0);
+  assert.equal(result.total_spent, 0);
+  assert.equal((await ana.patch(path, { budgets: {} })).status, 200);
+  assert.deepEqual((await bob.get(path + '/data')).body.group.budgets, {});
+});
