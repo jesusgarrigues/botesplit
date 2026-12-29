@@ -9,6 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · versioning: 
 - **Payments with several methods** (e.g. 3 cash + 10 Bizum + 3 transfer) and **households** (people who settle together are one payer).
 - **MCP connector with OAuth 2.1** (discovery, dynamic client registration, PKCE S256, rotating refresh tokens) for ChatGPT, Claude, Grok…; write tools (`create_expense`, `record_settlement`, `record_community_payment`, `create_group`, `create_community`) are proposals confirmed in the app, with opt-in auto-apply per connection; *Assistant apps* in the profile.
 - `list_communities`, `get_community_balances`, `list_payment_methods` MCP tools.
+- **Receipts in the personal data export:** `GET /api/me/export.zip` returns the JSON together with the receipt images of your groups, and every expense names its receipt. *Download my data* in the profile now downloads that archive; `GET /api/me/export` still returns the JSON alone.
 
 ## [1.0.0] - 2026-12-21
 

@@ -82,5 +82,4 @@ Each item has an open issue in the repository.
 - **Encrypting the offline copy** on the device (IndexedDB is unencrypted).
 - **Email** (password recovery, alerts): there is no SMTP; an administrator can reset passwords.
 - **OCR for non-Latin scripts** is not bundled in the image (drop models into `DATA_DIR/ocr/lang`); the AI provider and MCP assistants handle any language.
-- **Receipts in the JSON data export** and in the backup command (copy the `receipts/` folder).
 - **Load testing** and pagination for very large groups.

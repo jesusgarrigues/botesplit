@@ -49,7 +49,7 @@ export async function profileView({ shell, loading, route }) {
     <div class="card"><h3>${esc(t('Active sessions'))}</h3>${sessions.map((s) => `<div class="row sb" style="padding:6px 0"><span>${esc(s.current ? `📍 ${t('This session')}` : `💻 ${t('Another session')}`)}<div class="muted small">${esc(s.ua.slice(0, 60))} · ${esc(t('last seen {date}', { date: fmtDateTime(s.last_seen_at) }))}</div></span>${s.current ? '' : `<button class="ghost sm" data-delses="${s.id}">${esc(t('Sign out'))}</button>`}</div>`).join('')}</div>
 
     <div class="card"><h3>${esc(t('My data and privacy'))}</h3><p class="muted small">${esc(t('Download everything BoteSplit stores about you, or delete your account. Group expenses stay for the others, but your name becomes “Deleted user”.'))}</p>
-      <div class="row"><a class="btn ghost grow" href="/api/me/export" download="botesplit-my-data.json">⬇️ ${esc(t('Download my data'))}</a><button class="danger" id="delacc">${esc(t('Delete account'))}</button></div></div>
+      <div class="row"><a class="btn ghost grow" href="/api/me/export.zip" download="botesplit-my-data.zip">⬇️ ${esc(t('Download my data'))}</a><button class="danger" id="delacc">${esc(t('Delete account'))}</button></div></div>
 
     ${isStandalone() ? '' : `<div class="card"><h3>${esc(t('Install as an app'))}</h3>${install.prompt ? `<button class="block" id="inst">📲 ${esc(t('Install BoteSplit'))}</button>` : isIOS() ? `<p>${esc(t('On iPhone/iPad: tap Share, then “Add to Home Screen”. That lets you receive push alerts and use Face ID / Touch ID.'))}</p>` : `<p class="muted">${esc(t('On Android/Chrome: menu ⋮ → Install app.'))}</p>`}</div>`}
     <button class="ghost block" id="logout">${esc(t('Sign out'))}</button>`);

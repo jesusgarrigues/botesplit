@@ -16,7 +16,10 @@ export function sniffImage(buf) {
   if (buf.length > 12 && buf.subarray(0, 4).toString('latin1') === 'RIFF' && buf.subarray(8, 12).toString('latin1') === 'WEBP') return 'image/webp';
   return null;
 }
-const filePath = (id) => path.join(dir, `${Number(id)}.img`);
+export const filePath = (id) => path.join(dir, `${Number(id)}.img`);
+
+/** The extension a receipt gets outside the data folder, where files are named by their id alone. */
+export const extensionFor = (mime) => ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' })[mime] || 'img';
 
 /** Stores a receipt image for a group (idempotent per uploader + clientId, so a retried offline upload never duplicates). */
 export function saveReceipt(user, groupId, buf, clientId = null) {

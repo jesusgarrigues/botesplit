@@ -7,7 +7,7 @@ import { HttpError, bad, forbidden, notFound } from '../lib/errors.js';
 import { parse, z, text, currency, color } from '../lib/validate.js';
 import { CATEGORIES } from '../../shared/finance.js';
 import { createSession, clearSession, requireUser, publicUser, throttle, clearThrottle, validateUsername, validatePassword, checkPassword, registrationOpen, userCount, currentSessionId } from '../services/auth.js';
-import { insertUser, exportUserData, deleteAccount } from '../services/accounts.js';
+import { insertUser, exportUserData, exportUserArchive, deleteAccount } from '../services/accounts.js';
 import { audit } from '../services/audit.js';
 import { requestLocale } from '../lib/i18n.js';
 import { SUPPORTED, parseAcceptLanguage } from '../../shared/i18n.js';
@@ -114,6 +114,11 @@ export default async function authRoutes(app) {
   app.get('/api/me/export', async (req, reply) => {
     const u = requireUser(req); audit('account.export', { req, user: u });
     reply.header('content-disposition', 'attachment; filename="botesplit-mis-datos.json"'); return exportUserData(u);
+  });
+  app.get('/api/me/export.zip', async (req, reply) => {
+    const u = requireUser(req); audit('account.export', { req, user: u });
+    reply.header('content-disposition', 'attachment; filename="botesplit-my-data.zip"').type('application/zip');
+    return exportUserArchive(u);
   });
   app.delete('/api/me', authLimit, async (req, reply) => {
     const u = requireUser(req); const b = parse(z.object({ confirm: z.string(), password: z.string().max(200).optional() }), req.body);
