@@ -80,15 +80,25 @@ export async function checkPassword(user, pw) {
   return !!db.prepare('SELECT 1 FROM users WHERE id=? AND password_hash=? AND disabled=0').get(user.id, user.password_hash);
 }
 
-// ---- Per-key attempt limiter (in memory; complements @fastify/rate-limit) ----
-const attempts = new Map();
+// ---- Per-key attempt limiter (in SQLite; complements @fastify/rate-limit) ----
+// One row per attempt, holding the moment it stops counting, so every key carries its own window.
+// It lives in the database and not in memory: restarting the process used to clear every counter,
+// which gave anyone who could crash or wait out a deploy a fresh budget of attempts.
+const takeSlot = db.prepare(`INSERT INTO rate_limits(key, expires) SELECT ?, ?
+  WHERE (SELECT COUNT(*) FROM rate_limits WHERE key=? AND expires>?) < ?`);
+const dropKey = db.prepare('DELETE FROM rate_limits WHERE key=?');
+const dropExpired = db.prepare('DELETE FROM rate_limits WHERE expires<=?');
+const SWEEP_MS = 5 * 60e3;
+let sweptAt = 0;
+
 export function throttle(key, max = 8, windowMs = 15 * 60e3) {
-  const now = Date.now(); const a = (attempts.get(key) || []).filter((t) => now - t < windowMs);
-  if (a.length >= max) throw new HttpError(429, 'Too many attempts. Wait a few minutes.');
-  a.push(now); attempts.set(key, a);
+  const now = Date.now();
+  if (now - sweptAt >= SWEEP_MS) { sweptAt = now; dropExpired.run(now); }
+  // Counting and inserting in one statement, so two requests at once cannot both take the last slot.
+  // A key over its limit inserts nothing, so a flood of attempts cannot grow the table past `max` rows.
+  if (!takeSlot.run(key, now + windowMs, key, now, max).changes) throw new HttpError(429, 'Too many attempts. Wait a few minutes.');
 }
-export const clearThrottle = (k) => attempts.delete(k);
-setInterval(() => { const n = Date.now(); for (const [k, a] of attempts) if (!a.some((t) => n - t < 15 * 60e3)) attempts.delete(k); }, 10 * 60e3).unref();
+export const clearThrottle = (k) => { dropKey.run(k); };
 
 export function validateUsername(u) { if (!/^[a-zA-Z0-9._-]{3,32}$/.test(u || '')) throw bad('Username: 3-32 characters (letters, digits, . _ -)'); }
 export const registrationOpen = () => getSetting('registration_enabled', true);

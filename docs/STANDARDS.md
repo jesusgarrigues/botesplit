@@ -22,7 +22,7 @@ References: [OWASP ASVS](https://owasp.org/www-project-application-security-veri
 | **A10 SSRF** | The push endpoint is client-supplied: HTTPS only, no credentials, port 443, known push hosts (`PUSH_HOSTS`). The AI-provider URL is admin-set but must be HTTPS and non-private unless explicitly allowed; redirects are refused | `security.test.js`, `features.test.js` |
 | **MCP / OAuth** | OAuth 2.1 (PKCE S256 only, exact redirect match, rotating refresh tokens with reuse detection, hashes only); every assistant write is a proposal a human confirms unless auto-apply was granted (revocable); personal tokens read-only by default; personal token with expiry; only the owner's groups; never cookies; rate-limited; instructions warn about *prompt injection* | `admin-mcp.test.js`, `features.test.js` |
 | **File uploads** | Type decided from magic bytes (JPEG/PNG/WebP), size cap, per-user cap, stored outside the web root with mode 0600, served with `sandbox` CSP and `nosniff`, purged when orphaned | `features.test.js` |
-| **Rate limiting** | Per-IP on the API and auth routes; static files are never throttled | `security.test.js` |
+| **Rate limiting** | Per-IP on the API and auth routes; static files are never throttled. The per-key attempt counters behind `throttle()` are stored in SQLite with an expiry, so they survive a restart; they are keyed per IP **and** account, so one address cannot lock an account for everyone | `security.test.js`, `ratelimit.test.js` |
 | **Privacy (GDPR)** | Export my data (art. 15/20); delete account (art. 17) with anonymisation; minimisation (no analytics, no third parties by default); audit retention 180 days; the optional AI provider is off by default and clearly warned about | `admin-mcp.test.js` |
 
 ### Threat model (summary)
@@ -76,7 +76,6 @@ Each item has an open issue in the repository.
 - **Accessibility**: axe detects only part of the problems; a manual pass with VoiceOver/TalkBack/NVDA is pending.
 - **Real devices**: push, Face ID and installation have not been tested on physical iPhones/Androids.
 - **Second factor** for password-only accounts (TOTP). Passkeys are already phishing-resistant.
-- **Persistent rate limits** (in memory today; they reset with the process).
 - **Argon2id** (Node 24 ships it); today scrypt with OWASP parameters.
 - **CSP `style-src 'unsafe-inline'`** because of inline styles in the UI (scripts are blocked).
 - **Encrypting the offline copy** on the device (IndexedDB is unencrypted).

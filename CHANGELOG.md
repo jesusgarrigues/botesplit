@@ -10,6 +10,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · versioning: 
 - **MCP connector with OAuth 2.1** (discovery, dynamic client registration, PKCE S256, rotating refresh tokens) for ChatGPT, Claude, Grok…; write tools (`create_expense`, `record_settlement`, `record_community_payment`, `create_group`, `create_community`) are proposals confirmed in the app, with opt-in auto-apply per connection; *Assistant apps* in the profile.
 - `list_communities`, `get_community_balances`, `list_payment_methods` MCP tools.
 
+### Changed
+- **Sign-in and other per-key attempt limits are kept in the database**, so restarting the server no longer clears them. They are still counted per address and account together, so nobody can lock another person out of their own account.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added
