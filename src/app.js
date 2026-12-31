@@ -48,7 +48,7 @@ export async function buildApp({ logger = { level: config.logLevel } } = {}) {
   // 'wasm-unsafe-eval' only allows compiling WebAssembly (needed by the local OCR); it does NOT allow eval() or inline scripts.
   await app.register(helmet, {
     contentSecurityPolicy: { useDefaults: false, directives: {
-      'default-src': ["'self'"], 'script-src': ["'self'", "'wasm-unsafe-eval'"], 'style-src': ["'self'", "'unsafe-inline'"], 'img-src': ["'self'", 'data:', 'blob:'], 'connect-src': ["'self'"],
+      'default-src': ["'self'"], 'script-src': ["'self'", "'wasm-unsafe-eval'"], 'style-src': ["'self'"], 'img-src': ["'self'", 'data:', 'blob:'], 'connect-src': ["'self'"],
       'manifest-src': ["'self'"], 'worker-src': ["'self'"], 'object-src': ["'none'"], 'base-uri': ["'none'"], 'form-action': ["'self'"], 'frame-ancestors': ["'none'"],
     } },
     hsts: isSecureDeployment ? { maxAge: 63072000, includeSubDomains: true } : false,

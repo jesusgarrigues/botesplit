@@ -42,7 +42,7 @@ function shell(title, body, { back, admin, actions = '' } = {}) {
   const nav = (href, ico, label, on, extra = '') => `<a href="${href}" ${on ? 'aria-current="page"' : ''} class="${on ? 'on' : ''}"><span aria-hidden="true">${ico}</span>${esc(label)}${extra}</a>`;
   const r = location.hash;
   root.innerHTML = `${admin ? `<div class="admin-banner" role="note">${esc(t('Administration area · you can see all groups'))}</div>` : ''}
-    <header class="top">${back ? `<a href="${back}" class="icon" aria-label="${esc(t('Back'))}" style="font-size:1.4rem;color:var(--text)"><span aria-hidden="true" class="flip">←</span></a>` : '<img width="36" height="36" src="/icons/icon.svg" alt="">'}<h1>${esc(title)}</h1>${actions}</header>
+    <header class="top">${back ? `<a href="${back}" class="icon u-lead" aria-label="${esc(t('Back'))}"><span aria-hidden="true" class="flip">←</span></a>` : '<img width="36" height="36" src="/icons/icon.svg" alt="">'}<h1>${esc(title)}</h1>${actions}</header>
     <main id="main" tabindex="-1" class="wrap">${body}</main>
     <nav class="nav" aria-label="${esc(t('Main'))}">${nav('#/', icon('groups'), t('Groups'), r === '' || r === '#/' || r.startsWith('#/g/') || r.startsWith('#/c/'))}
       ${nav('#/notifications', icon('bell'), t('Alerts'), r === '#/notifications', state.unread ? `<b class="badge" aria-label="${esc(t('{count} unread', { count: state.unread }))}">${state.unread}</b>` : '')}
@@ -60,7 +60,7 @@ const langSelect = () => `<label class="sr-only" for="lang">${esc(t('Language'))
 async function authView(params) {
   const cfg = state.config; let mode = cfg.first_run ? 'register' : 'login';
   const draw = () => {
-    root.innerHTML = `<main id="main" class="auth"><div style="text-align:end">${langSelect()}</div><img class="logo" src="/icons/icon-192.png" alt=""><h1>${esc(cfg.app_name)}</h1>
+    root.innerHTML = `<main id="main" class="auth"><div class="u-end">${langSelect()}</div><img class="logo" src="/icons/icon-192.png" alt=""><h1>${esc(cfg.app_name)}</h1>
       <p class="sub">${esc(cfg.first_run ? t('Create the administrator account to get started') : t('Split expenses and manage your shared fund'))}</p>
       ${state.sessionExpired ? `<div class="card warn" role="status">${esc(t('Your session expired. Sign in again: pending changes on this device are kept and will sync.'))}</div>` : ''}
       ${params.get('error') ? `<div class="card neg" role="alert">${esc(params.get('error'))}</div>` : ''}
@@ -73,7 +73,7 @@ async function authView(params) {
         ${mode === 'register' ? `<p id="pwh" class="muted small">${esc(t('At least 10 characters. A long phrase is better than a “weird” password.'))}</p>` : ''}
         <p></p><button class="block">${esc(mode === 'register' ? t('Create account') : t('Sign in'))}</button></form>
         ${mode === 'login' && cfg.channels?.email ? `<button class="ghost block" id="forgot">${esc(t('Forgot your password?'))}</button>` : ''}
-        ${cfg.registration_enabled && !cfg.first_run ? `<p class="muted" style="text-align:center">${mode === 'login' ? `${esc(t('No account yet?'))} <a href="#" id="sw">${esc(t('Register'))}</a>` : `${esc(t('Already have an account?'))} <a href="#" id="sw">${esc(t('Sign in'))}</a>`}</p>` : ''}` : ''}
+        ${cfg.registration_enabled && !cfg.first_run ? `<p class="muted u-center">${mode === 'login' ? `${esc(t('No account yet?'))} <a href="#" id="sw">${esc(t('Register'))}</a>` : `${esc(t('Already have an account?'))} <a href="#" id="sw">${esc(t('Sign in'))}</a>`}</p>` : ''}` : ''}
       ${cfg.providers.length ? `<div class="sep">${esc(t('federated sign-in'))}</div>${cfg.providers.map((p) => `<a class="btn block ghost" href="/auth/oidc/${esc(p.slug)}/login">${esc(t('Continue with {provider}', { provider: p.name }))}</a>`).join('')}` : ''}
       </div></main>`;
     autoLabel(root);
@@ -125,14 +125,14 @@ async function groupsView() {
   const offerPk = passkeysSupported() && net.online && !pks.length && !dismissed;
   if (!['', '#/'].includes(location.hash.split('?')[0])) return;
   shell(state.config.app_name, `${stale ? `<div class="card warn" role="status">📴 ${esc(t('Showing data saved on this device.'))}</div>` : ''}
-    ${actions.length ? `<div class="card" role="region" aria-label="${esc(t('Proposed by an assistant'))}"><h3>🤖 ${esc(t('Proposed by an assistant'))}</h3>${actions.map((a) => `<div class="row sb" style="padding:6px 0"><span>${esc(a.summary)}<span class="muted small" style="display:block">${esc(a.app || '')}</span></span><span class="row"><button class="sm" data-act-ok="${a.id}">${esc(t('Confirm'))}</button><button class="ghost sm" data-act-no="${a.id}">${esc(t('Reject'))}</button></span></div>`).join('')}</div>` : ''}
+    ${actions.length ? `<div class="card" role="region" aria-label="${esc(t('Proposed by an assistant'))}"><h3>🤖 ${esc(t('Proposed by an assistant'))}</h3>${actions.map((a) => `<div class="row sb u-py-6"><span>${esc(a.summary)}<span class="muted small u-block">${esc(a.app || '')}</span></span><span class="row"><button class="sm" data-act-ok="${a.id}">${esc(t('Confirm'))}</button><button class="ghost sm" data-act-no="${a.id}">${esc(t('Reject'))}</button></span></div>`).join('')}</div>` : ''}
     ${wallet(groups)}
     ${groups.some(g => !g.archived) ? `<button id="quick-add" class="block">${icon('plus')} ${esc(t('Add'))}</button>` : ''}
     <div class="wallet-actions">
     <div class="row"><button class="grow" id="new">${icon('plus')} ${esc(t('Group or fund'))}</button><button class="ghost grow" id="join">${icon('link')} ${esc(t('Join with a code'))}</button></div>
     <button class="ghost block" id="newc">${icon('home')} ${esc(t('New community'))}</button>
     </div>
-    ${communities.length ? `<h2 class="section-title">${esc(t('Communities'))}</h2>${communities.map((c) => `<a href="#/c/${c.id}" class="card item" style="display:flex;color:inherit"><span class="cat" aria-hidden="true">${icon('home')}</span><span class="grow"><b>${esc(c.name)}</b> <span class="chip">${esc(c.currency)}</span><span class="muted small" style="display:block">${esc(tp('{count} group', '{count} groups', c.groups))} · ${esc(tp('{count} person', '{count} people', c.people))}</span></span></a>`).join('')}` : ''}
+    ${communities.length ? `<h2 class="section-title">${esc(t('Communities'))}</h2>${communities.map((c) => `<a href="#/c/${c.id}" class="card item u-flex u-inherit"><span class="cat" aria-hidden="true">${icon('home')}</span><span class="grow"><b>${esc(c.name)}</b> <span class="chip">${esc(c.currency)}</span><span class="muted small u-block">${esc(tp('{count} group', '{count} groups', c.groups))} · ${esc(tp('{count} person', '{count} people', c.people))}</span></span></a>`).join('')}` : ''}
     <h2 class="section-title">${esc(t('Groups'))}</h2>
     ${groups.length ? groups.map(g => `<a href="#/g/${g.id}?start=${g.pool_enabled ? 'fund' : 'group'}" class="card group-tile ${g.pool_enabled ? 'fund-tile' : ''}">
       <div class="row sb"><span class="chip">${esc(g.pool_enabled ? t('Common fund') : t('Group'))}</span>
@@ -180,7 +180,7 @@ async function joinView(code) {
 
 async function notificationsView() {
   loading(); const n = await api('GET', '/api/notifications'); await api('POST', '/api/notifications/read'); state.unread = 0;
-  shell(t('Alerts'), n.items.length ? `<div class="card">${n.items.map((i) => `<a class="item" href="${esc(i.url?.startsWith('/') ? i.url : '#/')}" style="color:inherit;${i.read ? 'opacity:.75' : ''}"><span class="cat" aria-hidden="true">🔔</span><span class="grow"><b>${esc(i.title)}</b><span class="muted" style="display:block">${esc(i.body)}</span><span class="muted small">${esc(fmtDateTime(`${i.created_at.replace(' ', 'T')}Z`))}</span></span></a>`).join('')}</div>` : `<div class="empty card"><div class="cat">${icon('groups')}</div>${esc(t('You have no alerts.'))}</div>`);
+  shell(t('Alerts'), n.items.length ? `<div class="card">${n.items.map((i) => `<a class="item u-inherit${i.read ? ' u-read' : ''}" href="${esc(i.url?.startsWith('/') ? i.url : '#/')}"><span class="cat" aria-hidden="true">🔔</span><span class="grow"><b>${esc(i.title)}</b><span class="muted u-block">${esc(i.body)}</span><span class="muted small">${esc(fmtDateTime(`${i.created_at.replace(' ', 'T')}Z`))}</span></span></a>`).join('')}</div>` : `<div class="empty card"><div class="cat">${icon('groups')}</div>${esc(t('You have no alerts.'))}</div>`);
 }
 
 // ---------- router ----------

@@ -16,18 +16,18 @@ export function paymentModal(opts) {
   const { currency } = opts; const methods = enabledMethods(); let last; try { last = localStorage.getItem('bs-last-method'); } catch { /* optional preference */ }
   const first = methods.some((m) => m.id === last) ? last : 'cash';
   const opt = (m, sel) => `<option value="${esc(m.id)}" ${sel === m.id ? 'selected' : ''}>${esc(methodLabel(m.id))}</option>`;
-  const row = (method, amount, removable) => `<div class="row part" style="margin:4px 0"><select aria-label="${esc(t('Payment method'))}" data-m>${methods.map((m) => opt(m, method)).join('')}</select><input data-a inputmode="decimal" aria-label="${esc(t('Amount ({currency})', { currency }))}" value="${esc(amount)}" style="max-width:8rem">${removable ? `<button type="button" class="icon" data-rm aria-label="${esc(t('Remove'))}">✕</button>` : ''}</div>`;
+  const row = (method, amount, removable) => `<div class="row part u-my-4"><select aria-label="${esc(t('Payment method'))}" data-m>${methods.map((m) => opt(m, method)).join('')}</select><input class="u-mw-8" data-a inputmode="decimal" aria-label="${esc(t('Amount ({currency})', { currency }))}" value="${esc(amount)}">${removable ? `<button type="button" class="icon" data-rm aria-label="${esc(t('Remove'))}">✕</button>` : ''}</div>`;
   modal(opts.title || t('Record payment'), `<form id="sf">
     ${opts.cover ? `<div class="debt-summary"><b>${esc(opts.from[0].name)} → ${esc(opts.to[0].name)}</b><strong>${money(opts.amount, currency)}</strong></div>
       <fieldset class="choices"><legend>${esc(t('How do you want to cover the debt of {name}?', { name: opts.cover }))}</legend>
         <label><input type="radio" name="kind" value="advance" required><span><b>${esc(t('Advance'))}</b><small>${esc(t('{name} still owes the group. Your balance increases.', { name: opts.cover }))}</small></span></label>
         <label><input type="radio" name="kind" value="gift"><span><b>${esc(t('Gift'))}</b><small>${esc(t('Reduce the debt of {name} without reimbursement.', { name: opts.cover }))}</small></span></label>
       </fieldset><p class="muted small">${esc(t('Only record payments already made. BoteSplit does not transfer money.'))}</p>` : ''}
-    <div class="row" ${opts.cover ? 'style="display:none"' : ''}><div class="grow"><label>${esc(t('Who pays'))}</label><select name="from">${opts.from.map((p) => `<option value="${p.id}" ${p.id === (opts.from_id ?? opts.from[0].id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+    <div class="row u-hidden" ${opts.cover ? '' : ''}><div class="grow"><label>${esc(t('Who pays'))}</label><select name="from">${opts.from.map((p) => `<option value="${p.id}" ${p.id === (opts.from_id ?? opts.from[0].id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
       <div class="grow"><label>${esc(t('Who receives'))}</label><select name="to">${opts.to.map((p) => `<option value="${p.id}" ${p.id === (opts.to_id ?? opts.to[0].id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>
     <div class="row"><div class="grow"><label>${esc(t('Amount ({currency})', { currency }))}</label><input name="amount" inputmode="decimal" required value="${fromCents(opts.amount)}"></div><div class="grow"><label>${esc(t('Date'))}</label><input type="date" name="date" value="${today()}" required></div></div>
     <fieldset class="parts"><legend>${esc(t('How was it paid?'))}</legend><div id="rows">${row(first, fromCents(opts.amount), false)}</div>
-      <button type="button" class="sm ghost" id="addpart">➕ ${esc(t('Add another method'))}</button><p id="phint" class="small" aria-live="polite" style="margin:6px 0 0"></p></fieldset>
+      <button type="button" class="sm ghost" id="addpart">➕ ${esc(t('Add another method'))}</button><p id="phint" class="small u-mt-6" aria-live="polite"></p></fieldset>
     <label>${esc(t('Note'))}</label><input name="note" maxlength="200"><p></p><button class="block">${esc(t('Save payment'))}</button></form>`, (b, close) => {
     const f = $('#sf', b); const rows = $('#rows', b);
     const total = () => { try { return parseMoney(f.amount.value || '0'); } catch { return 0; } };

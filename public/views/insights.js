@@ -19,7 +19,7 @@ export function bindInsights(v) {
   period.onchange = () => {
     const r = compareMonth(v.expenses, period.value);
     const max = Math.max(1, r.total, r.prior);
-    const bar = (m, amount) => `<div class="row sb"><span>${esc(monthLabel(m))}</span><b>${money(amount, cur)}</b></div><div class="bar"><i style="width:${100 * amount / max}%"></i></div>`;
+    const bar = (m, amount) => `<div class="row sb"><span>${esc(monthLabel(m))}</span><b>${money(amount, cur)}</b></div><progress class="bar" max="100" value="${100 * amount / max}" aria-hidden="true"></progress>`;
     $('#comparison').innerHTML = bar(r.month, r.total) + bar(r.previous, r.prior) +
       `<div class="row sb"><span>${esc(t('Difference'))}</span><b>${r.difference > 0 ? '+' : ''}${money(r.difference, cur)}</b></div>`;
   };

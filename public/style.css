@@ -47,7 +47,10 @@ label.inline{display:flex;gap:10px;align-items:center;color:var(--text);font-siz
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
 .stat b{display:block;font-size:1.25rem}
-.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--pri)}
+.bar{appearance:none;-webkit-appearance:none;display:block;width:100%;height:8px;border:0;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar::-webkit-progress-bar{background:var(--line)}
+.bar::-webkit-progress-value{background:var(--pri)}
+.bar::-moz-progress-bar{background:var(--pri)}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .modal{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:640px){.modal-bg{align-items:center}.modal{border-radius:20px}}
@@ -231,11 +234,11 @@ button[hidden]{display:none}
 .action-grid span{font-size:1.55rem}
 .trends select{margin-block:10px}
 .trends .bar{margin:6px 0 16px}
-.trends .bar:nth-of-type(4) i{opacity:.55}
+.trends .bar:nth-of-type(2){opacity:.55}
 .history-entry{display:grid;gap:4px;padding-block:12px;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .history-entry small{color:var(--muted)}
 @media(prefers-reduced-motion:no-preference){
- .action-grid button,.trends .bar i{transition:transform .16s ease}
+ .action-grid button{transition:transform .16s ease}
  .action-grid button:active{transform:scale(.97)}
 }
 .group-tile{display:block;color:inherit;overflow-wrap:anywhere;transition:box-shadow .16s ease}
@@ -245,3 +248,16 @@ button[hidden]{display:none}
 .tile-balances>div{display:grid;gap:4px;align-content:space-between}
 .tile-balances>div:last-child{text-align:end}
 .fund-tile{background:linear-gradient(125deg,#15bb8414,transparent 70%),var(--card);border-inline-start:4px solid var(--pri)}
+
+/* Utilities. The CSP has no style-src 'unsafe-inline', so these replace the style attributes the views used. */
+.u-block{display:block}.u-hidden{display:none}.u-flex{display:flex}
+.u-flex1{flex:1}.u-flex2{flex:2}.u-wrap{flex-wrap:wrap}.u-wrap-gap{flex-wrap:wrap;gap:6px}
+.u-center{text-align:center}.u-end{text-align:end}.u-upper{text-transform:uppercase}
+.u-inherit{color:inherit}.u-read{opacity:.75}.u-lead{font-size:1.4rem;color:var(--text)}
+.u-m0{margin:0}.u-my-4{margin:4px 0}.u-my-8{margin:8px 0}.u-mt-6{margin:6px 0 0}
+.u-mt-4{margin-top:4px}.u-mt-8{margin-top:8px}.u-mt-10{margin-top:10px}.u-mt-12{margin-top:12px}.u-mt-14{margin-top:14px}
+.u-mb-8{margin-bottom:8px}
+.u-py-4{padding:4px 0}.u-py-6{padding:6px 0}
+.u-scroll{overflow:auto}.u-w-56{width:56px}.u-mw-8{max-width:8rem}.u-mw-9{max-width:9rem}
+.u-warn{margin-bottom:12px;border-color:var(--warn);color:var(--warn)}
+.thumb{max-width:96px;max-height:96px;border-radius:8px}

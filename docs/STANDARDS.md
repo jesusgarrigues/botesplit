@@ -78,7 +78,6 @@ Each item has an open issue in the repository.
 - **Second factor** for password-only accounts (TOTP). Passkeys are already phishing-resistant.
 - **Persistent rate limits** (in memory today; they reset with the process).
 - **Argon2id** (Node 24 ships it); today scrypt with OWASP parameters.
-- **CSP `style-src 'unsafe-inline'`** because of inline styles in the UI (scripts are blocked).
 - **Encrypting the offline copy** on the device (IndexedDB is unencrypted).
 - **Email** (password recovery, alerts): there is no SMTP; an administrator can reset passwords.
 - **OCR for non-Latin scripts** is not bundled in the image (drop models into `DATA_DIR/ocr/lang`); the AI provider and MCP assistants handle any language.

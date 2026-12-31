@@ -21,7 +21,26 @@ export const fromCents = (c) => (c / 100).toFixed(2);
 export const fdate = fmtDate;
 export const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 export const initial = (n) => (n || '?').trim().slice(0, 1).toUpperCase();
-export const avatar = (name, color = '#64748b') => `<span class="avatar" style="background:${esc(color)}">${esc(initial(name))}</span>`;
+export const avatar = (name, color = '#64748b') => `<span class="avatar" data-avatar="${esc(color)}">${esc(initial(name))}</span>`;
+
+// The CSP has no style-src 'unsafe-inline', so a style attribute would be dropped. Each member picks their
+// own avatar colour, so it cannot be a class: it goes through the CSSOM, which the CSP allows. The views build
+// their HTML as strings and insert it in many places, so one observer paints whatever turns up.
+const HEX = /^#[0-9a-f]{3,8}$/i;
+const paintAvatars = (root) => {
+  const all = root.matches?.('[data-avatar]') ? [root, ...root.querySelectorAll('[data-avatar]')] : [...(root.querySelectorAll?.('[data-avatar]') || [])];
+  for (const el of all) {
+    const color = el.dataset.avatar;
+    el.removeAttribute('data-avatar');
+    if (HEX.test(color)) el.style.background = color;
+  }
+};
+if (typeof MutationObserver === 'function') {
+  new MutationObserver((records) => {
+    for (const r of records) for (const node of r.addedNodes) if (node.nodeType === 1) paintAvatars(node);
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  paintAvatars(document);
+}
 
 export function toast(msg, err = false) {
   const t = document.createElement('div'); t.className = `toast${err ? ' err' : ''}`; t.textContent = msg;

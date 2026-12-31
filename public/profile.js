@@ -16,9 +16,9 @@ export async function profileView({ shell, loading, route }) {
       ${phoneField(u.phone)}
       ${phoneStatus()}
       <label>${esc(t('Language'))}</label><select name="locale_pref"><option value="auto">${esc(t('Automatic (device language)'))}</option>${LOCALES.map((l) => `<option value="${l.code}">${esc(l.name)}</option>`).join('')}</select>
-      <div class="row"><div class="grow"><label>${esc(t('Default currency'))}</label><input name="currency" value="${esc(u.currency)}" maxlength="3" style="text-transform:uppercase"></div>
+      <div class="row"><div class="grow"><label>${esc(t('Default currency'))}</label><input class="u-upper" name="currency" value="${esc(u.currency)}" maxlength="3"></div>
       <div class="grow"><label>${esc(t('Theme'))}</label><select name="theme"><option value="auto">${esc(t('Automatic'))}</option><option value="light">${esc(t('Light'))}</option><option value="dark">${esc(t('Dark'))}</option></select></div>
-      <div><label>${esc(t('Colour'))}</label><input type="color" name="color" value="${esc(u.color)}" style="width:56px"></div></div><p></p><button class="block">${esc(t('Save profile'))}</button></form></div>
+      <div><label>${esc(t('Colour'))}</label><input class="u-w-56" type="color" name="color" value="${esc(u.color)}"></div></div><p></p><button class="block">${esc(t('Save profile'))}</button></form></div>
 
     <div class="card"><h3>${esc(t('Alerts'))}</h3>${prefs.length ? `<table><tr><th></th><th class="right">${esc(t('In the app'))}</th><th class="right">${esc(t('Push'))}</th></tr>${prefs.map((p) => `<tr><td>${esc(t(p.label))}</td>
       <td class="right"><input type="checkbox" aria-label="${esc(t('{alert}: in the app', { alert: t(p.label) }))}" data-n="${p.type}" data-ch="inapp" ${p.inapp ? 'checked' : ''}></td><td class="right"><input type="checkbox" aria-label="${esc(t('{alert}: push', { alert: t(p.label) }))}" data-n="${p.type}" data-ch="push" ${p.push ? 'checked' : ''}></td></tr>`).join('')}</table>` : `<p class="muted">${esc(t('The administrator has not enabled any alerts.'))}</p>`}
@@ -27,7 +27,7 @@ export async function profileView({ shell, loading, route }) {
 
     ${channelPanel(channels)}
     <div class="card"><h3>${esc(t('Quick access (fingerprint / face)'))}</h3>
-      ${passkeysSupported() ? `${pks.map((k) => `<div class="row sb" style="padding:6px 0"><span>🔐 ${esc(k.name)}<div class="muted small">${esc(k.created_at)}</div></span><button class="ghost sm" data-delpk="${esc(k.id)}">${esc(t('Remove'))}</button></div>`).join('') || `<p class="muted">${esc(t('You have not turned any on yet.'))}</p>`}
+      ${passkeysSupported() ? `${pks.map((k) => `<div class="row sb u-py-6"><span>🔐 ${esc(k.name)}<div class="muted small">${esc(k.created_at)}</div></span><button class="ghost sm" data-delpk="${esc(k.id)}">${esc(t('Remove'))}</button></div>`).join('') || `<p class="muted">${esc(t('You have not turned any on yet.'))}</p>`}
       <button class="block" id="addpk">➕ ${esc(t('Turn on for this device'))}</button>` : `<p class="muted">${esc(t('This browser does not support passkeys.'))}</p>`}</div>
 
     <div class="card"><h3>${esc(u.has_password ? t('Change password') : t('Create password'))}</h3><form id="pw">${u.has_password ? `<label>${esc(t('Current password'))}</label><input type="password" name="current" autocomplete="current-password" required>` : `<p class="muted small">${esc(t('You sign in with a federated provider; you can also add a password.'))}</p>`}
@@ -39,14 +39,14 @@ export async function profileView({ shell, loading, route }) {
       <details class="guide"><summary>ChatGPT</summary><p>${esc(t('On the web, open Settings → Apps. Enable developer mode in advanced settings if available. Create an app, paste the address and choose OAuth.'))}</p><a class="btn" href="https://chatgpt.com/#settings/Connectors" target="_blank" rel="noopener noreferrer">${esc(t('Open ChatGPT'))}</a></details>
       <details class="guide"><summary>Claude</summary><p>${esc(t('Open Settings → Connectors → Add custom connector. Paste the address and choose Connect.'))}</p><a class="btn" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener noreferrer">${esc(t('Open Claude'))}</a></details>
       <p class="muted small">${esc(t('Availability depends on your plan and workspace. Approve access in BoteSplit.'))}</p>
-      ${apps.length ? apps.map((a) => `<div class="row sb" style="padding:6px 0"><span>🤖 ${esc(a.name)}<div class="muted small">${esc(t('connected {date}', { date: fmtDateTime(a.created_at) }))}</div></span>
+      ${apps.length ? apps.map((a) => `<div class="row sb u-py-6"><span>🤖 ${esc(a.name)}<div class="muted small">${esc(t('connected {date}', { date: fmtDateTime(a.created_at) }))}</div></span>
         <span class="row"><label class="inline small"><input type="checkbox" data-auto="${a.id}" ${a.auto_apply ? 'checked' : ''}> ${esc(t('Apply its changes without asking'))}</label><button class="ghost sm" data-app-del="${a.id}">${esc(t('Disconnect'))}</button></span></div>`).join('') : `<p class="muted">${esc(t('No apps connected yet.'))}</p>`}
 
       <details class="guide"><summary>${esc(t('Advanced · Personal tokens'))}</summary>
-      ${tokens.map((k) => `<div class="row sb" style="padding:6px 0"><span>🔑 ${esc(k.name)} <span class="chip gray">${esc(k.scope === 'read_drafts' ? t('read + drafts') : t('read only'))}</span><div class="muted small">${esc(t('created {date}', { date: k.created_at }))} · ${esc(k.last_used ? t('used {date}', { date: k.last_used }) : t('never used'))}${k.expires_at ? ` · ${esc(t('expires {date}', { date: new Date(k.expires_at).toLocaleDateString() }))}` : ''}</div></span><button class="ghost sm" data-deltk="${k.id}">${esc(t('Revoke'))}</button></div>`).join('')}
+      ${tokens.map((k) => `<div class="row sb u-py-6"><span>🔑 ${esc(k.name)} <span class="chip gray">${esc(k.scope === 'read_drafts' ? t('read + drafts') : t('read only'))}</span><div class="muted small">${esc(t('created {date}', { date: k.created_at }))} · ${esc(k.last_used ? t('used {date}', { date: k.last_used }) : t('never used'))}${k.expires_at ? ` · ${esc(t('expires {date}', { date: new Date(k.expires_at).toLocaleDateString() }))}` : ''}</div></span><button class="ghost sm" data-deltk="${k.id}">${esc(t('Revoke'))}</button></div>`).join('')}
       <button class="block ghost" id="newtk">➕ ${esc(t('Create access token'))}</button></details></div>
 
-    <div class="card"><h3>${esc(t('Active sessions'))}</h3>${sessions.map((s) => `<div class="row sb" style="padding:6px 0"><span>${esc(s.current ? `📍 ${t('This session')}` : `💻 ${t('Another session')}`)}<div class="muted small">${esc(s.ua.slice(0, 60))} · ${esc(t('last seen {date}', { date: fmtDateTime(s.last_seen_at) }))}</div></span>${s.current ? '' : `<button class="ghost sm" data-delses="${s.id}">${esc(t('Sign out'))}</button>`}</div>`).join('')}</div>
+    <div class="card"><h3>${esc(t('Active sessions'))}</h3>${sessions.map((s) => `<div class="row sb u-py-6"><span>${esc(s.current ? `📍 ${t('This session')}` : `💻 ${t('Another session')}`)}<div class="muted small">${esc(s.ua.slice(0, 60))} · ${esc(t('last seen {date}', { date: fmtDateTime(s.last_seen_at) }))}</div></span>${s.current ? '' : `<button class="ghost sm" data-delses="${s.id}">${esc(t('Sign out'))}</button>`}</div>`).join('')}</div>
 
     <div class="card"><h3>${esc(t('My data and privacy'))}</h3><p class="muted small">${esc(t('Download everything BoteSplit stores about you, or delete your account. Group expenses stay for the others, but your name becomes “Deleted user”.'))}</p>
       <div class="row"><a class="btn ghost grow" href="/api/me/export" download="botesplit-my-data.json">⬇️ ${esc(t('Download my data'))}</a><button class="danger" id="delacc">${esc(t('Delete account'))}</button></div></div>
@@ -94,7 +94,7 @@ export async function profileView({ shell, loading, route }) {
     <label>${esc(t('Expires in'))}</label><select name="days"><option value="30">${esc(t('30 days'))}</option><option value="90" selected>${esc(t('90 days'))}</option><option value="365">${esc(t('1 year'))}</option></select><p></p><button class="block">${esc(t('Create'))}</button></form>`, (b, close) => {
     $('form', b).onsubmit = guard(async (e) => { e.preventDefault(); const f = new FormData(e.target); const r = await api('POST', '/api/tokens', { name: f.get('name'), days: Number(f.get('days')), scope: f.get('scope') }); close();
       modal(t('Save your token'), `<p class="warn"><b>${esc(t('It is only shown now.'))}</b> ${esc(t('Copy it and keep it safe. It expires in {days} days.', { days: r.expires_in_days }))}</p><pre id="tk">${esc(r.token)}</pre><button class="block" id="cp">${esc(t('Copy token'))}</button>
-        <h3 style="margin-top:14px">Claude Code</h3><pre>claude mcp add --transport http botesplit ${esc(r.mcp_url)} --header "Authorization: Bearer ${esc(r.token)}"</pre>
+        <h3 class="u-mt-14">Claude Code</h3><pre>claude mcp add --transport http botesplit ${esc(r.mcp_url)} --header "Authorization: Bearer ${esc(r.token)}"</pre>
         <h3>${esc(t('Other clients (JSON)'))}</h3><pre>{"mcpServers":{"botesplit":{"type":"http","url":"${esc(r.mcp_url)}","headers":{"Authorization":"Bearer ${esc(r.token)}"}}}}</pre>`, (bb) => {
         $('#cp', bb).onclick = guard(async () => { await navigator.clipboard.writeText(r.token); toast(t('Copied')); }); });
       route(); });

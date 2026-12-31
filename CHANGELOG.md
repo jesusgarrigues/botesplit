@@ -10,6 +10,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · versioning: 
 - **MCP connector with OAuth 2.1** (discovery, dynamic client registration, PKCE S256, rotating refresh tokens) for ChatGPT, Claude, Grok…; write tools (`create_expense`, `record_settlement`, `record_community_payment`, `create_group`, `create_community`) are proposals confirmed in the app, with opt-in auto-apply per connection; *Assistant apps* in the profile.
 - `list_communities`, `get_community_balances`, `list_payment_methods` MCP tools.
 
+### Security
+- **CSP:** `style-src` no longer allows `'unsafe-inline'`. The views had kept their spacing and layout in `style` attributes; these are now CSS classes, the summary bars are `<progress>` elements, and the avatar colour each member picks is applied through the CSSOM.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added

@@ -8,6 +8,7 @@ test.after(() => app.close());
 test('security headers: CSP without inline scripts or framing, nosniff, no-store on the API', async () => {
   const a = agent(app); const r = await a.get('/api/config');
   assert.match(r.headers['content-security-policy'], /script-src 'self'( 'wasm-unsafe-eval')?(;|$)/); assert.doesNotMatch(r.headers['content-security-policy'], /unsafe-eval(?!')|'unsafe-eval'/); assert.doesNotMatch(r.headers['content-security-policy'], /script-src[^;]*unsafe-inline/);
+  assert.match(r.headers['content-security-policy'], /style-src 'self'(;|$)/); assert.doesNotMatch(r.headers['content-security-policy'], /style-src[^;]*unsafe-inline/);
   assert.match(r.headers['content-security-policy'], /frame-ancestors 'none'/); assert.equal(r.headers['x-content-type-options'], 'nosniff');
   assert.equal(r.headers['cache-control'], 'no-store'); assert.match(r.headers['referrer-policy'], /no-referrer/);
   const idx = await a.get('/'); assert.equal(idx.status, 200); assert.match(idx.headers['content-security-policy'], /default-src 'self'/);

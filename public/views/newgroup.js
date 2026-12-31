@@ -20,7 +20,7 @@ export function newGroupModal({ communities = [], fixed = null, onDone }) {
       <label><input type="radio" name="mode" value="fund" checked><span><b>${esc(t('Common fund'))}</b><small>${esc(t('Contribute money first. Pay from the fund or out of pocket.'))}</small></span></label>
     </fieldset><label>${esc(t('Name'))}</label><input name="name" required maxlength="80" placeholder="${esc(t('Lisbon trip, Flat, Christmas dinner…'))}">
     <label>${esc(t('Description (optional)'))}</label><input name="description" maxlength="300">
-    <label>${esc(t('Currency'))}</label><input name="currency" value="${esc(s.currency)}" maxlength="3" style="text-transform:uppercase" aria-describedby="chint"><p id="chint" class="muted small">${esc(hint(s))}</p>
+    <label>${esc(t('Currency'))}</label><input class="u-upper" name="currency" value="${esc(s.currency)}" maxlength="3" aria-describedby="chint"><p id="chint" class="muted small">${esc(hint(s))}</p>
     ${!fixed && communities.length ? `<label>${esc(t('Community (optional)'))}</label><select name="community"><option value="">${esc(t('None'))}</option>${communities.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>` : ''}
     <p></p><button class="block">${esc(t('Create fund'))}</button></form>`, (b, close) => {
     $('form', b).onchange = (e) => { if (e.target.name !== 'mode') return; $('button.block', b).textContent = e.currentTarget.mode.value === 'fund' ? t('Create fund') : t('Create group'); };
@@ -33,7 +33,7 @@ export function newCommunityModal({ onDone }) {
   const s = suggestedCurrency();
   modal(t('New community'), `<form><p class="muted small">${esc(t('A community gathers the groups of the same people (friends, family, trips). Each group has its own currency; the community has a base currency.'))}</p>
     <label>${esc(t('Name'))}</label><input name="name" required maxlength="80" placeholder="${esc(t('Friends, Family…'))}"><label>${esc(t('Description (optional)'))}</label><input name="description" maxlength="300">
-    <label>${esc(t('Base currency'))}</label><input name="currency" value="${esc(state.user.currency)}" maxlength="3" style="text-transform:uppercase"><p class="muted small">${esc(hint(s) && t('Groups you create get the currency of where you are; the community keeps your usual one.'))}</p>
+    <label>${esc(t('Base currency'))}</label><input class="u-upper" name="currency" value="${esc(state.user.currency)}" maxlength="3"><p class="muted small">${esc(hint(s) && t('Groups you create get the currency of where you are; the community keeps your usual one.'))}</p>
     <p></p><button class="block">${esc(t('Create community'))}</button></form>`, (b, close) => {
     $('form', b).onsubmit = guard(async (e) => { e.preventDefault(); const f = new FormData(e.target); const r = await api('POST', '/api/communities', { name: f.get('name'), description: f.get('description'), currency: String(f.get('currency')).toUpperCase() }); close(); onDone(r.id); });
   });
